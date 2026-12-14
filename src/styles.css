@@ -615,13 +615,26 @@ header[id] {
 }
 .hero-image {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  bottom: 0;
+  left: 22%;
+  width: 78%;
   height: 100%;
   object-fit: cover;
-  object-position: 70% center;
+  object-position: 50% center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 28%);
   z-index: -3;
   animation: hero-drift 24s ease-in-out infinite alternate;
+}
+@media (max-width: 900px) {
+  .hero-image {
+    left: 0;
+    width: 100%;
+    object-position: 46% center;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 @keyframes hero-drift {
   from {
@@ -636,7 +649,7 @@ header[id] {
   inset: 0;
   z-index: -2;
   background:
-    linear-gradient(90deg, rgba(5, 8, 16, 0.96) 0%, rgba(5, 8, 16, 0.78) 38%, rgba(5, 8, 16, 0.12) 78%),
+    linear-gradient(90deg, rgba(5, 8, 16, 0.96) 0%, rgba(5, 8, 16, 0.7) 32%, rgba(5, 8, 16, 0.06) 62%),
     linear-gradient(0deg, rgba(5, 8, 16, 0.92) 0%, transparent 38%),
     radial-gradient(800px 500px at 82% 20%, rgba(129, 59, 234, 0.22), transparent 70%);
 }

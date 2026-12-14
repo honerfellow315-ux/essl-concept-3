@@ -438,7 +438,7 @@ function HomePage() {
             <img
               className="hero-image"
               src={heroImage.url}
-              alt="Security professional in a contemporary London commercial atrium"
+              alt="Security officer walking past London commercial buildings at dusk"
               width="1792"
               height="1008"
               fetchPriority="high"
@@ -1181,7 +1181,7 @@ function HomePage() {
             <img
               className="contact-image"
               src={ctaImage.url}
-              alt="Security officer on patrol beside London commercial architecture at dusk"
+              alt="Security officer standing in a London glass atrium"
               width="1792"
               height="1008"
               loading="lazy"
