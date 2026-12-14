@@ -26,6 +26,8 @@ import {
 } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 
+import { LegacyExperience } from "../components/legacy-experience";
+
 import {
   heroImage,
   mannedGuardingImage,
@@ -451,6 +453,10 @@ function HomePage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               >
+                <a className="hero-est" href="#legacy" aria-label="Established 2003 — see the ESSL legacy">
+                  <img src={orbitSymbol.url} alt="" width="26" height="19" />
+                  <strong>EST. 2003</strong>
+                </a>
                 <p className="hero-kicker">
                   <span className="kicker-line" /> European Security Services{" "}
                   <span className="kicker-separator">/</span> London, UK
@@ -545,6 +551,8 @@ function HomePage() {
               </div>
             </div>
           </section>
+
+          <LegacyExperience />
 
           <section className="section about-section" id="about">
             <div className="shell about-grid">
