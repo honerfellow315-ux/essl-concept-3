@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { MotionConfig, motion } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { MotionConfig, animate, motion, useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
   ArrowDownRight,
@@ -29,7 +29,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   heroImage,
   mannedGuardingImage,
-  residentialImage,
+  aboutCompanyImage,
+  aboutDetailImage,
+  insightsImage,
+  commercialImage,
+  ctaImage,
+  industryCommercialImage,
+  industryConstructionImage,
+  industryEventsImage,
+  industryRetailImage,
+  industryResidentialImage,
+  industryHospitalityImage,
   orbitSymbol,
   logoLight,
   logoColour,
@@ -214,12 +224,12 @@ const appFeatures = [
 ];
 
 const industries = [
-  { title: "Commercial Properties", image: facilitiesImage.url, position: "center" },
-  { title: "Construction & Development", image: constructionImage.url, position: "center" },
-  { title: "Events & Venues", image: eventsImage.url, position: "center" },
-  { title: "Retail Environments", image: retailImage.url, position: "center" },
-  { title: "Residential Properties", image: residentialImage.url, position: "center" },
-  { title: "Hospitality & Leisure", image: doorsImage.url, position: "center" },
+  { title: "Commercial Properties", image: industryCommercialImage.url, position: "center" },
+  { title: "Construction & Development", image: industryConstructionImage.url, position: "center" },
+  { title: "Events & Venues", image: industryEventsImage.url, position: "center" },
+  { title: "Retail Environments", image: industryRetailImage.url, position: "center" },
+  { title: "Residential Properties", image: industryResidentialImage.url, position: "center" },
+  { title: "Hospitality & Leisure", image: industryHospitalityImage.url, position: "center" },
 ];
 
 const locations = [
@@ -289,6 +299,34 @@ function Reveal({
     >
       {children}
     </motion.div>
+  );
+}
+
+function CountUp({ to, delay = 0 }: { to: number; delay?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const reduce = useReducedMotion();
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    if (reduce) {
+      setValue(to);
+      return;
+    }
+    const controls = animate(0, to, {
+      duration: 1.8,
+      delay,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setValue(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [inView, reduce, to, delay]);
+
+  return (
+    <span ref={ref} aria-label={`${to}`}>
+      {value}
+    </span>
   );
 }
 
@@ -513,7 +551,7 @@ function HomePage() {
               <div className="about-visual">
                 <Reveal className="about-photo-main">
                   <img
-                    src={facilitiesImage.url}
+                    src={aboutCompanyImage.url}
                     alt="Professional in a modern London commercial building"
                     width="1792"
                     height="1008"
@@ -522,8 +560,8 @@ function HomePage() {
                 </Reveal>
                 <Reveal className="about-photo-small" delay={0.12}>
                   <img
-                    src={patrolImage.url}
-                    alt="Mobile patrol professional at a commercial property"
+                    src={aboutDetailImage.url}
+                    alt="Security officer at a London building reception"
                     width="1792"
                     height="1008"
                     loading="lazy"
@@ -700,7 +738,8 @@ function HomePage() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.55 }}
                   >
-                    250<span>+</span>
+                    <CountUp to={250} />
+                    <span>+</span>
                   </motion.strong>
                   <span>Professional team</span>
                 </div>
@@ -711,7 +750,8 @@ function HomePage() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.55, delay: 0.12 }}
                   >
-                    250<span>+</span>
+                    <CountUp to={250} delay={0.12} />
+                    <span>+</span>
                   </motion.strong>
                   <span>Projects complete</span>
                 </div>
@@ -914,7 +954,7 @@ function HomePage() {
               <article className="insight-card">
                 <div className="insight-image">
                   <img
-                    src={patrolImage.url}
+                    src={insightsImage.url}
                     alt="Mobile patrol officer at a commercial property before sunrise"
                     width="1792"
                     height="1008"
@@ -1008,7 +1048,13 @@ function HomePage() {
                     <path key={d} d={d} />
                   ))}
                   {mapPoints.map((p) => (
-                    <circle key={p.name} cx={p.x} cy={p.y} r="7" className={p.hub ? "is-hub" : undefined} />
+                    <circle
+                      key={p.name}
+                      cx={p.x}
+                      cy={p.y}
+                      r="7"
+                      className={p.hub ? "is-hub" : undefined}
+                    />
                   ))}
                 </svg>
                 {mapPoints.map((p) => (
@@ -1044,8 +1090,8 @@ function HomePage() {
             <div className="shell dependable-layout">
               <Reveal className="dependable-image">
                 <img
-                  src={constructionImage.url}
-                  alt="Security professional and active commercial site"
+                  src={commercialImage.url}
+                  alt="Modern London commercial lobby protected by ESSL"
                   width="1792"
                   height="1008"
                   loading="lazy"
@@ -1134,8 +1180,8 @@ function HomePage() {
           <section className="section contact-section" id="contact">
             <img
               className="contact-image"
-              src={heroImage.url}
-              alt="London commercial architecture and professional security setting"
+              src={ctaImage.url}
+              alt="Security officer on patrol beside London commercial architecture at dusk"
               width="1792"
               height="1008"
               loading="lazy"
