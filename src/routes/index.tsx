@@ -28,6 +28,8 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import {
   heroImage,
+  mannedGuardingImage,
+  residentialImage,
   orbitSymbol,
   logoLight,
   logoColour,
@@ -60,6 +62,28 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
+const mapPoints = [
+  { name: "Newcastle", x: 300, y: 46 },
+  { name: "Darlington", x: 280, y: 124, left: true },
+  { name: "Middlesbrough", x: 346, y: 108 },
+  { name: "York", x: 322, y: 192 },
+  { name: "Bradford", x: 238, y: 218, left: true },
+  { name: "Leeds", x: 284, y: 242 },
+  { name: "Hull", x: 420, y: 226 },
+  { name: "London", x: 352, y: 392, hub: true },
+];
+
+const mapLinks = [
+  "M300 46 C292 80 284 100 280 124",
+  "M300 46 C326 64 342 84 346 108",
+  "M280 124 C298 150 314 168 322 192",
+  "M346 108 C340 140 330 166 322 192",
+  "M322 192 C306 212 294 228 284 242",
+  "M238 218 C254 226 270 234 284 242",
+  "M322 192 C360 196 396 208 420 226",
+  "M284 242 C300 300 330 350 352 392",
+];
+
 const navigation = [
   { label: "Home", href: "#home", id: "home" },
   { label: "About", href: "#about", id: "about" },
@@ -75,7 +99,7 @@ const services = [
     title: "Manned Guarding",
     description:
       "Trained security officers providing protection for your premises. Ideal for commercial and residential needs.",
-    image: heroImage.url,
+    image: mannedGuardingImage.url,
     alt: "Security professional in a contemporary London commercial atrium",
     icon: ShieldCheck,
     variant: "wide",
@@ -194,7 +218,7 @@ const industries = [
   { title: "Construction & Development", image: constructionImage.url, position: "center" },
   { title: "Events & Venues", image: eventsImage.url, position: "center" },
   { title: "Retail Environments", image: retailImage.url, position: "center" },
-  { title: "Residential Properties", image: heroImage.url, position: "center" },
+  { title: "Residential Properties", image: residentialImage.url, position: "center" },
   { title: "Hospitality & Leisure", image: doorsImage.url, position: "center" },
 ];
 
@@ -980,50 +1004,23 @@ function HomePage() {
                   role="img"
                   aria-label="Abstract map lines connecting listed UK locations"
                 >
-                  <path d="M310 34 C260 85 342 118 283 166 S355 235 299 292 S340 362 289 410" />
-                  <path d="M310 34 C366 87 420 99 401 156 S462 224 422 282 S460 356 416 397" />
-                  <path d="M310 34 C240 108 211 135 283 166 S205 257 299 292 S231 357 289 410" />
-                  <path d="M283 166 C350 150 377 182 401 156 M299 292 C352 266 383 307 422 282 M289 410 C340 382 377 415 416 397" />
-                  <circle cx="310" cy="34" r="7" />
-                  <circle cx="283" cy="166" r="7" />
-                  <circle cx="401" cy="156" r="7" />
-                  <circle cx="299" cy="292" r="7" />
-                  <circle cx="422" cy="282" r="7" />
-                  <circle cx="289" cy="410" r="7" />
-                  <circle cx="416" cy="397" r="7" />
+                  {mapLinks.map((d) => (
+                    <path key={d} d={d} />
+                  ))}
+                  {mapPoints.map((p) => (
+                    <circle key={p.name} cx={p.x} cy={p.y} r="7" className={p.hub ? "is-hub" : undefined} />
+                  ))}
                 </svg>
-                <div className="map-label map-label-london">
-                  <span />
-                  London
-                </div>
-                <div className="map-label map-label-leeds">
-                  <span />
-                  Leeds
-                </div>
-                <div className="map-label map-label-bradford">
-                  <span />
-                  Bradford
-                </div>
-                <div className="map-label map-label-north">
-                  <span />
-                  Newcastle
-                </div>
-                <div className="map-label map-label-east">
-                  <span />
-                  Hull
-                </div>
-                <div className="map-label map-label-south">
-                  <span />
-                  York
-                </div>
-                <div className="map-label map-label-west">
-                  <span />
-                  Darlington
-                </div>
-                <div className="map-label map-label-mid">
-                  <span />
-                  Middlesbrough
-                </div>
+                {mapPoints.map((p) => (
+                  <div
+                    key={p.name}
+                    className={`map-label${p.left ? " is-left" : ""}`}
+                    style={{ left: `${(p.x / 640) * 100}%`, top: `${(p.y / 440) * 100}%` }}
+                  >
+                    <span />
+                    {p.name}
+                  </div>
+                ))}
                 <span className="map-compass">
                   N <ArrowDownRight size={18} />
                 </span>

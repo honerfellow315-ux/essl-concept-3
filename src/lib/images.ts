@@ -14,3 +14,5 @@ export const patrolImage = img("service-mobile-patrol.jpg");
 export const orbitSymbol = img("essl-orbit-symbol.png");
 export const logoLight = img("essl-logo-light.png");
 export const logoColour = img("essl-logo-colour.png");
+export const mannedGuardingImage = img("service-manned-guarding.jpg");
+export const residentialImage = img("industry-residential.jpg");
