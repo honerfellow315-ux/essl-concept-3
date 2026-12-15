@@ -4000,3 +4000,112 @@ header[id] {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Coverage map: real postcode-area boundaries (GeoJSON-derived)
+   ========================================================================== */
+.lc-area {
+  fill: #0d1838;
+  stroke: rgba(120, 190, 255, 0.1);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  transition: fill 0.7s ease, stroke 0.7s ease;
+}
+.lc-area.is-out {
+  fill: #0a1330;
+}
+.lc-area[data-on="true"] {
+  fill: rgba(8, 127, 229, 0.6);
+  stroke: rgba(150, 220, 255, 0.55);
+}
+.lc-area.is-key[data-on="true"] {
+  fill: rgba(120, 213, 44, 0.58);
+  stroke: rgba(214, 255, 170, 0.65);
+}
+.lc-region-label {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  translate: calc(-50% + var(--dx, 0px)) calc(-50% + var(--dy, 0px));
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: clamp(0.5rem, 0.72vw, 0.64rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: #fff;
+  background: rgba(5, 8, 16, 0.78);
+  border: 1px solid rgba(33, 199, 233, 0.45);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.45s, transform 0.45s;
+  pointer-events: none;
+}
+.lc-region-label b {
+  color: #78d52c;
+  font-weight: 700;
+}
+.lc-region-label[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+.lc-inset {
+  position: absolute;
+  z-index: 2;
+  top: 62px;
+  right: 10px;
+  width: 38%;
+  padding: 8px 8px 6px;
+  border-radius: 12px;
+  background: rgba(5, 8, 16, 0.78);
+  border: 1px solid rgba(120, 213, 44, 0.5);
+  opacity: 0;
+  transform: scale(0.92);
+  transform-origin: top right;
+  transition: opacity 0.5s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lc-inset[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+.lc-inset svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lc-inset-title {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 247, 255, 0.7);
+}
+.lc-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 2px;
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  color: rgba(244, 247, 255, 0.6);
+}
+.lc-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.lc-legend i.is-blue {
+  background: rgba(8, 127, 229, 0.85);
+}
+.lc-legend i.is-green {
+  margin-left: 6px;
+  background: rgba(120, 213, 44, 0.85);
+}
+.lc-map-land {
+  display: none;
+}

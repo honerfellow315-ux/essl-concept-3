@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -11,7 +11,7 @@ import {
 } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
-import { UK_MAP } from "../lib/uk-map";
+import { AREAS, COAST, COVERAGE_H, COVERAGE_W, LONDON_AREAS, LONDON_H, LONDON_W, OFFICES, REGION_ANCHOR, REGION_COUNTS } from "../lib/uk-coverage";
 import { aboutCompanyImage, constructionImage, eventsImage, heroImage, retailImage } from "../lib/images";
 
 /** Confirmed founding year. Elapsed years are always derived from this value. */
@@ -43,18 +43,6 @@ const YEARS_TAIL = 0.07; // share of the years act that holds on the final year
 const YEAR_CURVE = 1.2; // 1 = steady pace; slightly above 1 = brisk first years that ease off near the launch year
 const TICK = 56; // px between year ticks on the ruler
 
-/** True coordinates, shown in the map HUD. */
-const COORDS: Record<string, string> = {
-  London: "51.51°N 0.13°W",
-  Leeds: "53.80°N 1.55°W",
-  Bradford: "53.80°N 1.76°W",
-  York: "53.96°N 1.08°W",
-  Hull: "53.75°N 0.34°W",
-  Darlington: "54.52°N 1.56°W",
-  Middlesbrough: "54.57°N 1.24°W",
-  Newcastle: "54.98°N 1.62°W",
-};
-
 /** Maps scroll progress inside the years act (0..1) to a whole year. Accelerates as it goes. */
 function yearFromProgress(v: number, from: number, to: number) {
   const t = Math.min(1, Math.max(0, (v - MAP_END) / (1 - MAP_END)));
@@ -62,18 +50,19 @@ function yearFromProgress(v: number, from: number, to: number) {
   return from + Math.min(to - from, Math.floor(Math.pow(u, 1 / YEAR_CURVE) * (to - from + 1)));
 }
 
-/** Scroll thresholds that light up the map, in order. */
+/** Scroll thresholds that light up the coverage regions, in order. Names match REGION_COUNTS. */
 const MAP_STEPS = [
-  { at: 0.02, name: "London" },
-  { at: 0.19, name: "Leeds" },
-  { at: 0.205, name: "Bradford" },
-  { at: 0.22, name: "York" },
-  { at: 0.235, name: "Hull" },
-  { at: 0.25, name: "Darlington" },
-  { at: 0.265, name: "Middlesbrough" },
-  { at: 0.28, name: "Newcastle" },
+  { at: 0.02, name: "Greater London" },
+  { at: 0.07, name: "South East" },
+  { at: 0.11, name: "South West" },
+  { at: 0.15, name: "West Midlands" },
+  { at: 0.19, name: "East Midlands" },
+  { at: 0.22, name: "North West" },
+  { at: 0.25, name: "North East" },
+  { at: 0.275, name: "Scotland" },
 ];
-const LEFT_LABELS = new Set(["Bradford", "Darlington"]);
+const TOTAL_MANNED = Object.values(REGION_COUNTS).reduce((a, b) => a + b, 0);
+const TOTAL_KEY = Object.values(AREAS).filter((a) => a.r && a.k).length;
 
 /** Rolling year. Every digit is clipped to the hero photo, so the picture shows through the numerals. */
 function Odometer({ value, instant }: { value: number; instant: boolean }) {
@@ -105,86 +94,146 @@ function Odometer({ value, instant }: { value: number; instant: boolean }) {
 /* Map act                                                             */
 /* ------------------------------------------------------------------ */
 
-function RouteMap({ step, draw }: { step: number; draw: MotionValue<number> }) {
-  const { w, h, cities } = UK_MAP;
-  const on = (name: string) => MAP_STEPS.findIndex((s) => s.name === name) < step;
-  const leeds = cities["Leeds"] ?? { x: 0, y: 0 };
-  const london = cities["London"] ?? { x: 0, y: 0 };
-  const branches = MAP_STEPS.slice(2); // everything after Leeds branches out from it
-  const latest = MAP_STEPS[Math.min(step, MAP_STEPS.length) - 1];
-  const live = Math.min(step, MAP_STEPS.length);
-  const isHub = (name: string) => name === "London" || name === "Leeds";
+/** Pixel nudges so neighbouring region labels never collide (dx, dy). */
+const LABEL_NUDGE: Record<string, [number, number]> = {
+  "Greater London": [62, 34],
+  "South East": [-6, 64],
+  "South West": [-56, 46],
+  "West Midlands": [-34, 0],
+  "North West": [-46, -6],
+  "North East": [34, -18],
+};
+
+const REGION_INDEX = new Map(MAP_STEPS.map((m, i) => [m.name, i]));
+
+/** The 117 real postcode-area shapes. Re-renders only when a new region lights up. */
+const Areas = memo(function Areas({ step }: { step: number }) {
   return (
-    <div className="lc-map-card" role="img" aria-label="Map of England showing the route from London to Leeds and ESSL's other named locations; schematic route">
+    <g>
+      {Object.entries(AREAS).map(([code, a]) => {
+        const i = a.r ? REGION_INDEX.get(a.r) : undefined;
+        const on = i !== undefined && i < step;
+        return (
+          <path
+            key={code}
+            d={a.d}
+            className={`lc-area${a.r ? "" : " is-out"}${a.k ? " is-key" : ""}`}
+            data-on={on ? "true" : undefined}
+          />
+        );
+      })}
+    </g>
+  );
+});
+
+function RouteMap({ step, draw }: { step: number; draw: MotionValue<number> }) {
+  const w = COVERAGE_W;
+  const h = COVERAGE_H;
+  const [lx, ly] = OFFICES["London"] ?? [0, 0];
+  const [dx, dy] = OFFICES["Leeds"] ?? [0, 0];
+  const arc = `M${lx} ${ly} Q${Math.min(lx, dx) - 70} ${(ly + dy) / 2} ${dx} ${dy}`;
+  const live = Math.min(step, MAP_STEPS.length);
+  const latest = MAP_STEPS[live - 1];
+  const reached = MAP_STEPS.slice(0, live).map((m) => m.name);
+  const manned = reached.reduce((n, r) => n + (REGION_COUNTS[r] ?? 0), 0);
+  const keyHeld = Object.values(AREAS).filter((a) => a.k && reached.includes(a.r)).length;
+  return (
+    <div className="lc-map-card" role="img" aria-label="Map of Great Britain showing the postcode areas ESSL covers for manned guarding, stewards and key holding, with offices in London and Leeds">
       <svg className="lc-map-base" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-        <path d={UK_MAP.grid} className="lc-map-grid" />
-        <path d={UK_MAP.coast} className="lc-map-land" />
-        <path d={UK_MAP.coast} className="lc-map-coast-soft" />
-        <path d={UK_MAP.coast} className="lc-map-coast" />
+        <path d={UK_GRID(w, h)} className="lc-map-grid" />
+        <path d={COAST} className="lc-map-coast-soft" />
+        <Areas step={step} />
+        <path d={COAST} className="lc-map-coast" />
       </svg>
       <span className="lc-scan" aria-hidden="true" />
       <svg className="lc-map-route" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-        <path d={UK_MAP.route} className="lc-route-base" />
-        {branches.map((b) => {
-          const c = cities[b.name];
-          if (!c) return null;
-          const mx = (leeds.x + c.x) / 2;
-          const my = (leeds.y + c.y) / 2;
-          return (
-            <path
-              key={b.name}
-              d={`M${leeds.x} ${leeds.y} Q${mx} ${my - 14} ${c.x} ${c.y}`}
-              pathLength={1}
-              className="lc-branch"
-              data-on={on(b.name) ? "true" : undefined}
-            />
-          );
-        })}
-        <motion.path d={UK_MAP.route} className="lc-route-glow" style={{ pathLength: draw }} />
-        <motion.path d={UK_MAP.route} className="lc-route-live" style={{ pathLength: draw }} />
-        {step >= 2 && (
+        <path d={arc} className="lc-route-base" />
+        <motion.path d={arc} className="lc-route-glow" style={{ pathLength: draw }} />
+        <motion.path d={arc} className="lc-route-live" style={{ pathLength: draw }} />
+        {step >= 3 && (
           <circle r="5" className="lc-courier">
-            <animateMotion dur="5s" repeatCount="indefinite" path={UK_MAP.route} />
+            <animateMotion dur="5s" repeatCount="indefinite" path={arc} />
           </circle>
         )}
-        {Object.entries(cities).map(([name, c]) => (
-          <g key={name} data-on={on(name) ? "true" : undefined} className="lc-node">
-            <circle cx={c.x} cy={c.y} r={isHub(name) ? 8 : 6} className="lc-ring" />
-            <circle cx={c.x} cy={c.y} r={isHub(name) ? 8 : 6} className={`lc-city${isHub(name) ? " is-hub" : ""}`} data-on={on(name) ? "true" : undefined} />
+        {Object.entries(OFFICES).map(([name, [x, y]]) => (
+          <g key={name} className="lc-node" data-on={step >= (name === "London" ? 1 : 6) ? "true" : undefined}>
+            <circle cx={x} cy={y} r={9} className="lc-ring" />
+            <circle cx={x} cy={y} r={9} className="lc-city is-hub" data-on={step >= (name === "London" ? 1 : 6) ? "true" : undefined} />
           </g>
         ))}
       </svg>
-      {Object.entries(cities).map(([name, c]) => (
-        <span
-          key={name}
-          className={`lc-city-label${LEFT_LABELS.has(name) ? " is-left" : ""}${isHub(name) ? " is-hub" : ""}`}
-          data-on={on(name) ? "true" : undefined}
-          style={{ left: `${(c.x / w) * 100}%`, top: `${(c.y / h) * 100}%` }}
-        >
-          {name}
-        </span>
-      ))}
-      <span className="lc-pulse" style={{ left: `${(london.x / w) * 100}%`, top: `${(london.y / h) * 100}%` }} aria-hidden="true" />
+      {MAP_STEPS.map((m, i) => {
+        const pos = REGION_ANCHOR[m.name];
+        if (!pos) return null;
+        return (
+          <span
+            key={m.name}
+            className="lc-region-label"
+            data-on={i < live ? "true" : undefined}
+            style={{
+              left: `${(pos[0] / w) * 100}%`,
+              top: `${(pos[1] / h) * 100}%`,
+              ["--dx" as string]: `${LABEL_NUDGE[m.name]?.[0] ?? 0}px`,
+              ["--dy" as string]: `${LABEL_NUDGE[m.name]?.[1] ?? 0}px`,
+            }}
+          >
+            {m.name}
+            <b>{REGION_COUNTS[m.name]}</b>
+          </span>
+        );
+      })}
+      <span
+        className="lc-city-label is-hub is-left"
+        data-on={step >= 6 ? "true" : undefined}
+        style={{ left: `${(dx / w) * 100}%`, top: `${(dy / h) * 100}%` }}
+      >
+        Leeds office
+      </span>
+      <span className="lc-pulse" style={{ left: `${(lx / w) * 100}%`, top: `${(ly / h) * 100}%` }} aria-hidden="true" />
+
+      <div className="lc-inset" data-on={live >= 1 ? "true" : undefined} aria-hidden="true">
+        <span className="lc-inset-title">Greater London · London office</span>
+        <svg viewBox={`0 0 ${LONDON_W} ${LONDON_H}`}>
+          {Object.entries(LONDON_AREAS).map(([code, d]) => (
+            <path key={code} d={d} className="lc-area is-key" data-on={live >= 1 ? "true" : undefined} />
+          ))}
+        </svg>
+      </div>
+
       <div className="lc-map-caption">
-        <b>London to Leeds</b>
-        <span>Route shown schematically</span>
+        <b>UK coverage</b>
+        <span>Postcode areas · live</span>
       </div>
       <div className="lc-hud" aria-hidden="true">
         <span className="lc-hud-count">
-          <b>{String(live).padStart(2, "0")}</b>/{String(MAP_STEPS.length).padStart(2, "0")} named locations
+          <b>{String(manned).padStart(2, "0")}</b>/{TOTAL_MANNED} manned guarding &amp; stewards
+        </span>
+        <span className="lc-hud-count">
+          <b>{String(keyHeld).padStart(2, "0")}</b>/{TOTAL_KEY} key holding
         </span>
         <span className="lc-hud-now">
           {latest ? (
             <>
-              <i /> {latest.name} <em>{COORDS[latest.name]}</em>
+              <i /> {latest.name} <em>{REGION_COUNTS[latest.name]} areas</em>
             </>
           ) : (
             <>Standing by</>
           )}
         </span>
+        <span className="lc-legend">
+          <i className="is-blue" /> Manned guarding &amp; stewards <i className="is-green" /> + Key holding
+        </span>
       </div>
     </div>
   );
+}
+
+/** Faint lat/long style grid behind the map. */
+function UK_GRID(w: number, h: number) {
+  let d = "";
+  for (let x = 0; x <= w; x += 106) d += `M${x} 0V${h}`;
+  for (let y = 0; y <= h; y += 106) d += `M0 ${y}H${w}`;
+  return d;
 }
 
 /* ------------------------------------------------------------------ */
