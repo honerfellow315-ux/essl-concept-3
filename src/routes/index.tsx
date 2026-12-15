@@ -512,7 +512,7 @@ function HomePage() {
                 <span className="scroll-cue-icon">
                   <ArrowDown size={14} />
                 </span>{" "}
-                Scroll · 2003 → 2027
+                Scroll · London to Leeds
               </a>
             </div>
             <div className="hero-side-note">
