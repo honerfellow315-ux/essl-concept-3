@@ -436,6 +436,8 @@ function HomePage() {
         </header>
 
         <main>
+          <div className="hero-legacy">
+          <div className="hero-pin">
           <section className="hero-section" id="home" aria-labelledby="hero-title">
             <img
               className="hero-image"
@@ -506,11 +508,11 @@ function HomePage() {
                 <span className="coordinate-rule" />
                 <span>00°07′39″W</span>
               </motion.div>
-              <a className="scroll-cue" href="#standards">
+              <a className="scroll-cue" href="#legacy">
                 <span className="scroll-cue-icon">
                   <ArrowDown size={14} />
                 </span>{" "}
-                Scroll to discover
+                Scroll · 2003 → 2027
               </a>
             </div>
             <div className="hero-side-note">
@@ -518,6 +520,9 @@ function HomePage() {
               <span className="side-note-line" />
             </div>
           </section>
+          </div>
+          <LegacyExperience />
+          </div>
 
           <section
             className="standards-strip"
@@ -551,8 +556,6 @@ function HomePage() {
               </div>
             </div>
           </section>
-
-          <LegacyExperience />
 
           <section className="section about-section" id="about">
             <div className="shell about-grid">
