@@ -107,10 +107,18 @@ const LABEL_NUDGE: Record<string, [number, number]> = {
 const REGION_INDEX = new Map(MAP_STEPS.map((m, i) => [m.name, i]));
 
 /** The 117 real postcode-area shapes. Re-renders only when a new region lights up. */
+const AREA_ROWS = (() => {
+  const seen: Record<string, number> = {};
+  return Object.entries(AREAS).map(([code, a]) => {
+    const n = (seen[a.r] = (seen[a.r] ?? -1) + 1);
+    return { code, a, n };
+  });
+})();
+
 const Areas = memo(function Areas({ step }: { step: number }) {
   return (
     <g>
-      {Object.entries(AREAS).map(([code, a]) => {
+      {AREA_ROWS.map(({ code, a, n }) => {
         const i = a.r ? REGION_INDEX.get(a.r) : undefined;
         const on = i !== undefined && i < step;
         return (
@@ -119,6 +127,7 @@ const Areas = memo(function Areas({ step }: { step: number }) {
             d={a.d}
             className={`lc-area${a.r ? "" : " is-out"}${a.k ? " is-key" : ""}`}
             data-on={on ? "true" : undefined}
+            style={{ transitionDelay: on ? `${Math.min(n, 14) * 55}ms` : "0ms" }}
           />
         );
       })}
@@ -131,99 +140,127 @@ function RouteMap({ step, draw }: { step: number; draw: MotionValue<number> }) {
   const h = COVERAGE_H;
   const [lx, ly] = OFFICES["London"] ?? [0, 0];
   const [dx, dy] = OFFICES["Leeds"] ?? [0, 0];
-  const arc = `M${lx} ${ly} Q${Math.min(lx, dx) - 70} ${(ly + dy) / 2} ${dx} ${dy}`;
+  const arc = `M${lx} ${ly} Q${(lx + dx) / 2 - 46} ${(ly + dy) / 2} ${dx} ${dy}`;
   const live = Math.min(step, MAP_STEPS.length);
   const latest = MAP_STEPS[live - 1];
   const reached = MAP_STEPS.slice(0, live).map((m) => m.name);
   const manned = reached.reduce((n, r) => n + (REGION_COUNTS[r] ?? 0), 0);
   const keyHeld = Object.values(AREAS).filter((a) => a.k && reached.includes(a.r)).length;
+  const latestPos = latest ? REGION_ANCHOR[latest.name] : undefined;
+  const nudge = (latest && LABEL_NUDGE[latest.name]) || [0, 0];
+  const londonOn = step >= 1;
+  const leedsOn = step >= 6;
   return (
     <div className="lc-map-card" role="img" aria-label="Map of Great Britain showing the postcode areas ESSL covers for manned guarding, stewards and key holding, with offices in London and Leeds">
-      <svg className="lc-map-base" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-        <path d={UK_GRID(w, h)} className="lc-map-grid" />
-        <path d={COAST} className="lc-map-coast-soft" />
-        <Areas step={step} />
-        <path d={COAST} className="lc-map-coast" />
-      </svg>
-      <span className="lc-scan" aria-hidden="true" />
-      <svg className="lc-map-route" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-        <path d={arc} className="lc-route-base" />
-        <motion.path d={arc} className="lc-route-glow" style={{ pathLength: draw }} />
-        <motion.path d={arc} className="lc-route-live" style={{ pathLength: draw }} />
-        {step >= 3 && (
-          <circle r="5" className="lc-courier">
-            <animateMotion dur="5s" repeatCount="indefinite" path={arc} />
-          </circle>
-        )}
-        {Object.entries(OFFICES).map(([name, [x, y]]) => (
-          <g key={name} className="lc-node" data-on={step >= (name === "London" ? 1 : 6) ? "true" : undefined}>
-            <circle cx={x} cy={y} r={9} className="lc-ring" />
-            <circle cx={x} cy={y} r={9} className="lc-city is-hub" data-on={step >= (name === "London" ? 1 : 6) ? "true" : undefined} />
-          </g>
-        ))}
-      </svg>
-      {MAP_STEPS.map((m, i) => {
-        const pos = REGION_ANCHOR[m.name];
-        if (!pos) return null;
-        return (
+      <div className="lc-map-stage">
+        <svg className="lc-map-base" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+          <path d={UK_GRID(w, h)} className="lc-map-grid" />
+          <path d={COAST} className="lc-map-coast-soft" />
+          <Areas step={step} />
+          <path d={COAST} className="lc-map-coast" />
+        </svg>
+        <span className="lc-scan" aria-hidden="true" />
+        <svg className="lc-map-route" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+          <path d={arc} className="lc-route-base" />
+          <motion.path d={arc} className="lc-route-glow" style={{ pathLength: draw }} />
+          <motion.path d={arc} className="lc-route-live" style={{ pathLength: draw }} />
+          {step >= 3 && (
+            <circle r="5" className="lc-courier">
+              <animateMotion dur="5s" repeatCount="indefinite" path={arc} />
+            </circle>
+          )}
+          {Object.entries(OFFICES).map(([name, [x, y]]) => {
+            const on = name === "London" ? londonOn : leedsOn;
+            return (
+              <g key={name} className="lc-node" data-on={on ? "true" : undefined}>
+                <circle cx={x} cy={y} r={9} className="lc-ring" />
+                <circle cx={x} cy={y} r={9} className="lc-city is-hub" data-on={on ? "true" : undefined} />
+              </g>
+            );
+          })}
+        </svg>
+        {latest && latestPos && (
           <span
-            key={m.name}
+            key={latest.name}
             className="lc-region-label"
-            data-on={i < live ? "true" : undefined}
             style={{
-              left: `${(pos[0] / w) * 100}%`,
-              top: `${(pos[1] / h) * 100}%`,
-              ["--dx" as string]: `${LABEL_NUDGE[m.name]?.[0] ?? 0}px`,
-              ["--dy" as string]: `${LABEL_NUDGE[m.name]?.[1] ?? 0}px`,
+              left: `${(latestPos[0] / w) * 100}%`,
+              top: `${(latestPos[1] / h) * 100}%`,
+              ["--dx" as string]: `${nudge[0]}px`,
+              ["--dy" as string]: `${nudge[1]}px`,
             }}
           >
-            {m.name}
-            <b>{REGION_COUNTS[m.name]}</b>
+            {latest.name}
+            <b>{REGION_COUNTS[latest.name]}</b>
           </span>
-        );
-      })}
-      <span
-        className="lc-city-label is-hub is-left"
-        data-on={step >= 6 ? "true" : undefined}
-        style={{ left: `${(dx / w) * 100}%`, top: `${(dy / h) * 100}%` }}
-      >
-        Leeds office
-      </span>
-      <span className="lc-pulse" style={{ left: `${(lx / w) * 100}%`, top: `${(ly / h) * 100}%` }} aria-hidden="true" />
+        )}
+        <span
+          className="lc-city-label is-hub is-left"
+          data-on={leedsOn ? "true" : undefined}
+          style={{ left: `${(dx / w) * 100}%`, top: `${(dy / h) * 100}%` }}
+        >
+          Leeds office
+        </span>
+        <span
+          className="lc-city-label is-hub is-left"
+          data-on={londonOn ? "true" : undefined}
+          style={{ left: `${(lx / w) * 100}%`, top: `${(ly / h) * 100}%` }}
+        >
+          London office
+        </span>
+        <span className="lc-pulse" style={{ left: `${(lx / w) * 100}%`, top: `${(ly / h) * 100}%` }} aria-hidden="true" />
+      </div>
 
-      <div className="lc-inset" data-on={live >= 1 ? "true" : undefined} aria-hidden="true">
-        <span className="lc-inset-title">Greater London · London office</span>
-        <svg viewBox={`0 0 ${LONDON_W} ${LONDON_H}`}>
-          {Object.entries(LONDON_AREAS).map(([code, d]) => (
-            <path key={code} d={d} className="lc-area is-key" data-on={live >= 1 ? "true" : undefined} />
+      <aside className="lc-panel" aria-hidden="true">
+        <div className="lc-panel-head">
+          <b>UK coverage</b>
+          <span>
+            <i /> Live · postcode areas
+          </span>
+        </div>
+
+        <div className="lc-stat">
+          <span className="lc-stat-label">Manned guarding &amp; stewards</span>
+          <span className="lc-stat-num">
+            <b>{manned}</b>/{TOTAL_MANNED}
+          </span>
+          <span className="lc-bar">
+            <i className="is-blue" style={{ transform: `scaleX(${manned / TOTAL_MANNED})` }} />
+          </span>
+        </div>
+        <div className="lc-stat">
+          <span className="lc-stat-label">Key holding</span>
+          <span className="lc-stat-num">
+            <b>{keyHeld}</b>/{TOTAL_KEY}
+          </span>
+          <span className="lc-bar">
+            <i className="is-green" style={{ transform: `scaleX(${keyHeld / TOTAL_KEY})` }} />
+          </span>
+        </div>
+
+        <ul className="lc-regions">
+          {MAP_STEPS.map((m, i) => (
+            <li key={m.name} data-on={i < live ? "true" : undefined} data-now={i === live - 1 ? "true" : undefined}>
+              <i />
+              {m.name}
+              <b>{REGION_COUNTS[m.name]}</b>
+            </li>
           ))}
-        </svg>
-      </div>
+        </ul>
 
-      <div className="lc-map-caption">
-        <b>UK coverage</b>
-        <span>Postcode areas · live</span>
-      </div>
-      <div className="lc-hud" aria-hidden="true">
-        <span className="lc-hud-count">
-          <b>{String(manned).padStart(2, "0")}</b>/{TOTAL_MANNED} manned guarding &amp; stewards
-        </span>
-        <span className="lc-hud-count">
-          <b>{String(keyHeld).padStart(2, "0")}</b>/{TOTAL_KEY} key holding
-        </span>
-        <span className="lc-hud-now">
-          {latest ? (
-            <>
-              <i /> {latest.name} <em>{REGION_COUNTS[latest.name]} areas</em>
-            </>
-          ) : (
-            <>Standing by</>
-          )}
-        </span>
+        <div className="lc-inset" data-on={londonOn ? "true" : undefined}>
+          <span className="lc-inset-title">Greater London · London office</span>
+          <svg viewBox={`0 0 ${LONDON_W} ${LONDON_H}`}>
+            {Object.entries(LONDON_AREAS).map(([code, d]) => (
+              <path key={code} d={d} className="lc-area is-key" data-on={londonOn ? "true" : undefined} />
+            ))}
+          </svg>
+        </div>
+
         <span className="lc-legend">
-          <i className="is-blue" /> Manned guarding &amp; stewards <i className="is-green" /> + Key holding
+          <i className="is-blue" /> Manned guarding <i className="is-green" /> + Key holding
         </span>
-      </div>
+      </aside>
     </div>
   );
 }
