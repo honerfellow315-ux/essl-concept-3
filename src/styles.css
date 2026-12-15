@@ -3279,27 +3279,34 @@ header[id] {
   background: var(--orbit);
 }
 
-/* ---- odometer ---- */
+/* ---- rolling year: every digit is clipped to the hero photo ---- */
 .odo {
   display: inline-flex;
   height: 1em;
-  overflow: hidden;
   line-height: 1;
 }
 .odo-col {
+  position: relative;
   display: block;
+  width: 0.62em;
   height: 1em;
-  min-width: 0.6em;
+  overflow: hidden;
+}
+.odo-dg {
+  display: block;
+  width: 0.62em;
+  height: 1em;
+  line-height: 1;
+  letter-spacing: 0;
   text-align: center;
-}
-.odo-strip {
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.odo-strip span {
-  display: block;
-  height: 1em;
+  color: transparent;
+  background-image: linear-gradient(180deg, rgba(5, 8, 16, 0.1), rgba(5, 8, 16, 0.5)), var(--lc-photo);
+  background-size: 100% 100%, 2.5em auto;
+  background-position: 0 0, calc(var(--i, 0) * -0.62em) 38%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 2px rgba(150, 220, 255, 0.55);
 }
 
 /* ---- map act ---- */
@@ -3509,8 +3516,7 @@ header[id] {
   font-weight: 800;
   letter-spacing: -0.07em;
   font-variant-numeric: tabular-nums;
-  color: rgba(8, 127, 229, 0.16);
-  -webkit-text-stroke: 2px rgba(150, 220, 255, 0.5);
+  color: transparent;
   transform: translateY(26vh);
   opacity: 0;
   transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, opacity 0.6s 0.1s;
@@ -3832,5 +3838,165 @@ header[id] {
   }
   .lc-pulse {
     animation: none;
+  }
+}
+
+/* ==========================================================================
+   Legacy v4: hero stays alive, years roll fast, map gets a live HUD
+   ========================================================================== */
+.hero-content,
+.hero-side-note {
+  transition: opacity 0.55s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: left center;
+}
+/* map act: the hero copy shrinks to the left, the map sits beside it */
+.hero-legacy[data-act="map"] .hero-content {
+  opacity: 0.92;
+  transform: scale(0.8);
+}
+.hero-legacy[data-act="map"] .hero-side-note {
+  opacity: 0;
+}
+/* years act: the hero copy makes way, the photograph stays behind the numerals */
+.hero-legacy[data-act="years"] .hero-content,
+.hero-legacy[data-act="years"] .hero-side-note {
+  opacity: 0;
+  transform: translateX(-4vw) scale(0.8);
+  pointer-events: none;
+}
+@media (max-width: 1100px) {
+  .hero-legacy[data-act="map"] .hero-content {
+    opacity: 0;
+    transform: translateX(-4vw) scale(0.8);
+    pointer-events: none;
+  }
+}
+
+/* quick, readable ruler: the years run fast */
+.lc-ruler-track {
+  transition-duration: 0.4s;
+  transition-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.lc-ruler-fill {
+  transition-duration: 0.4s;
+}
+
+/* ---- map HUD, radar scan, flowing route ---- */
+.lc-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -36%;
+  height: 36%;
+  background: linear-gradient(180deg, transparent, rgba(33, 199, 233, 0.12) 80%, rgba(33, 199, 233, 0.36));
+  border-bottom: 1px solid rgba(33, 199, 233, 0.6);
+  animation: lc-scan 6s linear infinite;
+  pointer-events: none;
+}
+@keyframes lc-scan {
+  to {
+    transform: translateY(380%);
+  }
+}
+.lc-route-base {
+  animation: lc-flow 1.4s linear infinite;
+}
+@keyframes lc-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+.lc-courier {
+  fill: #fff;
+  stroke: #21c7e9;
+  stroke-width: 3;
+}
+.lc-ring {
+  fill: none;
+  stroke: #21c7e9;
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.lc-node[data-on="true"] .lc-ring {
+  animation: lc-ring 2.6s ease-out infinite;
+}
+@keyframes lc-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+.lc-hud {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(5, 8, 16, 0.72);
+  border: 1px solid rgba(33, 199, 233, 0.28);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 247, 255, 0.6);
+}
+.lc-hud-count b {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+.lc-hud-now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: #fff;
+}
+.lc-hud-now i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #78d52c;
+  box-shadow: 0 0 0 4px rgba(120, 213, 44, 0.22);
+}
+.lc-hud-now em {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+}
+
+.legacy-track {
+  height: 520vh;
+}
+@media (max-width: 900px) {
+  .legacy-track {
+    height: 470vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .legacy-track {
+    height: auto;
+  }
+  .lc-scan,
+  .lc-route-base,
+  .lc-node[data-on="true"] .lc-ring {
+    animation: none;
+  }
+  .hero-content,
+  .hero-side-note {
+    transition: none;
   }
 }

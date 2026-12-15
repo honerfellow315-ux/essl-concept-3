@@ -12,7 +12,7 @@ import {
 import { ArrowUpRight } from "lucide-react";
 
 import { UK_MAP } from "../lib/uk-map";
-import { aboutCompanyImage, commercialImage, constructionImage, eventsImage, heroImage, retailImage } from "../lib/images";
+import { aboutCompanyImage, constructionImage, eventsImage, heroImage, retailImage } from "../lib/images";
 
 /** Confirmed founding year. Elapsed years are always derived from this value. */
 export const FOUNDED_YEAR = 2003;
@@ -30,7 +30,7 @@ const BASE_STOPS = [2003, 2010, 2015, 2020, 2025];
  */
 const MILESTONES: Record<number, { title: string; text: string }> = {};
 
-const PHOTOS = [heroImage, aboutCompanyImage, commercialImage, constructionImage, eventsImage, retailImage];
+const PHOTOS = [heroImage, aboutCompanyImage, constructionImage, eventsImage, retailImage];
 const FACTS = [
   { title: "Established 2003", text: "A company identity rooted in an established history." },
   { title: "Professional standards", text: "SIA Approved Contractor Scheme." },
@@ -38,8 +38,29 @@ const FACTS = [
 ];
 
 const MAP_END = 0.29; // scroll progress where the map hands over to the years
-const STOP_SLICE = 0.105; // scroll progress per stop (short = fast)
+const YEARS_LEAD = 0.05; // share of the years act that holds on the founding year before it starts moving
+const YEARS_TAIL = 0.07; // share of the years act that holds on the final year
+const YEAR_CURVE = 1.2; // 1 = steady pace; slightly above 1 = brisk first years that ease off near the launch year
 const TICK = 56; // px between year ticks on the ruler
+
+/** True coordinates, shown in the map HUD. */
+const COORDS: Record<string, string> = {
+  London: "51.51°N 0.13°W",
+  Leeds: "53.80°N 1.55°W",
+  Bradford: "53.80°N 1.76°W",
+  York: "53.96°N 1.08°W",
+  Hull: "53.75°N 0.34°W",
+  Darlington: "54.52°N 1.56°W",
+  Middlesbrough: "54.57°N 1.24°W",
+  Newcastle: "54.98°N 1.62°W",
+};
+
+/** Maps scroll progress inside the years act (0..1) to a whole year. Accelerates as it goes. */
+function yearFromProgress(v: number, from: number, to: number) {
+  const t = Math.min(1, Math.max(0, (v - MAP_END) / (1 - MAP_END)));
+  const u = Math.min(1, Math.max(0, (t - YEARS_LEAD) / (1 - YEARS_LEAD - YEARS_TAIL)));
+  return from + Math.min(to - from, Math.floor(Math.pow(u, 1 / YEAR_CURVE) * (to - from + 1)));
+}
 
 /** Scroll thresholds that light up the map, in order. */
 const MAP_STEPS = [
@@ -54,17 +75,26 @@ const MAP_STEPS = [
 ];
 const LEFT_LABELS = new Set(["Bradford", "Darlington"]);
 
-function Odometer({ value }: { value: number }) {
+/** Rolling year. Every digit is clipped to the hero photo, so the picture shows through the numerals. */
+function Odometer({ value, instant }: { value: number; instant: boolean }) {
   const text = String(value);
   return (
     <span className="odo" aria-label={text}>
       {text.split("").map((d, i) => (
         <span className="odo-col" key={i} aria-hidden="true">
-          <span className="odo-strip" style={{ transform: `translateY(${-Number(d)}em)` }}>
-            {Array.from({ length: 10 }, (_, n) => (
-              <span key={n}>{n}</span>
-            ))}
-          </span>
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span
+              key={d}
+              className="odo-dg"
+              style={{ ["--i" as string]: i }}
+              initial={instant ? false : { y: "70%", opacity: 0 }}
+              animate={{ y: "0%", opacity: 1 }}
+              exit={{ y: instant ? "0%" : "-70%", opacity: 0 }}
+              transition={{ duration: instant ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {d}
+            </motion.span>
+          </AnimatePresence>
         </span>
       ))}
     </span>
@@ -78,8 +108,12 @@ function Odometer({ value }: { value: number }) {
 function RouteMap({ step, draw }: { step: number; draw: MotionValue<number> }) {
   const { w, h, cities } = UK_MAP;
   const on = (name: string) => MAP_STEPS.findIndex((s) => s.name === name) < step;
-  const leeds = cities.Leeds;
+  const leeds = cities["Leeds"] ?? { x: 0, y: 0 };
+  const london = cities["London"] ?? { x: 0, y: 0 };
   const branches = MAP_STEPS.slice(2); // everything after Leeds branches out from it
+  const latest = MAP_STEPS[Math.min(step, MAP_STEPS.length) - 1];
+  const live = Math.min(step, MAP_STEPS.length);
+  const isHub = (name: string) => name === "London" || name === "Leeds";
   return (
     <div className="lc-map-card" role="img" aria-label="Map of England showing the route from London to Leeds and ESSL's other named locations; schematic route">
       <svg className="lc-map-base" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
@@ -88,11 +122,13 @@ function RouteMap({ step, draw }: { step: number; draw: MotionValue<number> }) {
         <path d={UK_MAP.coast} className="lc-map-coast-soft" />
         <path d={UK_MAP.coast} className="lc-map-coast" />
       </svg>
+      <span className="lc-scan" aria-hidden="true" />
       <svg className="lc-map-route" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
         <path d={UK_MAP.route} className="lc-route-base" />
         {branches.map((b) => {
           const c = cities[b.name];
-          const mx = (leeds.x + c.x) / 2 + (b.name === "Hull" ? 0 : 0);
+          if (!c) return null;
+          const mx = (leeds.x + c.x) / 2;
           const my = (leeds.y + c.y) / 2;
           return (
             <path
@@ -106,31 +142,46 @@ function RouteMap({ step, draw }: { step: number; draw: MotionValue<number> }) {
         })}
         <motion.path d={UK_MAP.route} className="lc-route-glow" style={{ pathLength: draw }} />
         <motion.path d={UK_MAP.route} className="lc-route-live" style={{ pathLength: draw }} />
+        {step >= 2 && (
+          <circle r="5" className="lc-courier">
+            <animateMotion dur="5s" repeatCount="indefinite" path={UK_MAP.route} />
+          </circle>
+        )}
         {Object.entries(cities).map(([name, c]) => (
-          <circle
-            key={name}
-            cx={c.x}
-            cy={c.y}
-            r={name === "London" || name === "Leeds" ? 8 : 6}
-            className={`lc-city${name === "London" || name === "Leeds" ? " is-hub" : ""}`}
-            data-on={on(name) ? "true" : undefined}
-          />
+          <g key={name} data-on={on(name) ? "true" : undefined} className="lc-node">
+            <circle cx={c.x} cy={c.y} r={isHub(name) ? 8 : 6} className="lc-ring" />
+            <circle cx={c.x} cy={c.y} r={isHub(name) ? 8 : 6} className={`lc-city${isHub(name) ? " is-hub" : ""}`} data-on={on(name) ? "true" : undefined} />
+          </g>
         ))}
       </svg>
       {Object.entries(cities).map(([name, c]) => (
         <span
           key={name}
-          className={`lc-city-label${LEFT_LABELS.has(name) ? " is-left" : ""}${name === "London" || name === "Leeds" ? " is-hub" : ""}`}
+          className={`lc-city-label${LEFT_LABELS.has(name) ? " is-left" : ""}${isHub(name) ? " is-hub" : ""}`}
           data-on={on(name) ? "true" : undefined}
           style={{ left: `${(c.x / w) * 100}%`, top: `${(c.y / h) * 100}%` }}
         >
           {name}
         </span>
       ))}
-      <span className="lc-pulse" style={{ left: `${(cities.London.x / w) * 100}%`, top: `${(cities.London.y / h) * 100}%` }} aria-hidden="true" />
+      <span className="lc-pulse" style={{ left: `${(london.x / w) * 100}%`, top: `${(london.y / h) * 100}%` }} aria-hidden="true" />
       <div className="lc-map-caption">
         <b>London to Leeds</b>
         <span>Route shown schematically</span>
+      </div>
+      <div className="lc-hud" aria-hidden="true">
+        <span className="lc-hud-count">
+          <b>{String(live).padStart(2, "0")}</b>/{String(MAP_STEPS.length).padStart(2, "0")} named locations
+        </span>
+        <span className="lc-hud-now">
+          {latest ? (
+            <>
+              <i /> {latest.name} <em>{COORDS[latest.name]}</em>
+            </>
+          ) : (
+            <>Standing by</>
+          )}
+        </span>
       </div>
     </div>
   );
@@ -140,11 +191,11 @@ function RouteMap({ step, draw }: { step: number; draw: MotionValue<number> }) {
 /* Years act                                                           */
 /* ------------------------------------------------------------------ */
 
-function StopCards({ stop, year, isLast, span }: { stop: number; year: number; isLast: boolean; span: number }) {
+function StopCards({ stop, year, isLast }: { stop: number; year: number; isLast: boolean }) {
   const elapsed = year - FOUNDED_YEAR;
   const milestone = MILESTONES[year];
-  const fact = FACTS[stop % FACTS.length];
-  const photo = PHOTOS[stop % PHOTOS.length];
+  const fact = FACTS[stop % FACTS.length] ?? FACTS[0]!;
+  const photo = PHOTOS[stop % PHOTOS.length] ?? heroImage;
   return (
     <motion.div
       className="lc-cards"
@@ -155,7 +206,7 @@ function StopCards({ stop, year, isLast, span }: { stop: number; year: number; i
     >
       <motion.article className="lc-card lc-card-years" variants={CARD}>
         <span className="lc-card-tag">{elapsed === 0 ? "Day one" : "Years of protection"}</span>
-        <strong>{elapsed === 0 ? "Est." : isLast ? span : elapsed}</strong>
+        <strong>{elapsed === 0 ? "Est." : elapsed}</strong>
         <span className="lc-card-sub">{elapsed === 0 ? String(FOUNDED_YEAR) : `since ${FOUNDED_YEAR}`}</span>
       </motion.article>
 
@@ -189,7 +240,7 @@ const CARD = {
 };
 
 function Ruler({ yearsList, idx }: { yearsList: number[]; idx: number }) {
-  const stops = useMemo(() => new Set([...BASE_STOPS, yearsList[yearsList.length - 1]]), [yearsList]);
+  const stops = useMemo(() => new Set<number | undefined>([...BASE_STOPS, yearsList[yearsList.length - 1]]), [yearsList]);
   const pos = (idx + 0.5) * TICK;
   return (
     <div className="lc-ruler" aria-hidden="true">
@@ -225,46 +276,58 @@ export function LegacyExperience() {
   const [currentYear, setCurrentYear] = useState(() => displayYear());
   useEffect(() => setCurrentYear(displayYear()), []);
 
-  const stops = useMemo(() => [...BASE_STOPS, Math.max(currentYear, BASE_STOPS[BASE_STOPS.length - 1] + 1)], [currentYear]);
+  const finalYear = Math.max(currentYear, (BASE_STOPS[BASE_STOPS.length - 1] ?? 2025) + 1);
+  const stops = useMemo(() => [...BASE_STOPS, finalYear], [finalYear]);
   const yearsList = useMemo(() => Array.from({ length: currentYear - FOUNDED_YEAR + 1 }, (_, i) => FOUNDED_YEAR + i), [currentYear]);
-  const span = currentYear - FOUNDED_YEAR;
 
   const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
   const still = useMotionValue(1);
   const p = reduce ? still : scrollYProgress;
 
   // The only per-frame work: veil opacity, route draw and a hairline progress bar.
-  const veil = useTransform(p, [0, 0.24, 0.34], [0.5, 0.6, 0.97]);
+  // The veil never goes fully opaque, so the hero photograph stays alive behind the years.
+  const veil = useTransform(p, [0, 0.24, 0.34], [0.35, 0.55, 0.86]);
   const draw = useTransform(p, [0.04, 0.19], [0, 1], { clamp: true });
   const bar = useTransform(p, [0, 1], [0, 1]);
 
   const compute = (v: number) => {
     const years = v >= MAP_END;
     const step = MAP_STEPS.filter((s) => v >= s.at).length;
-    const s = Math.min(stops.length - 1, Math.max(0, Math.floor((v - MAP_END) / STOP_SLICE)));
-    return { years, step, s };
+    const y = years ? yearFromProgress(v, FOUNDED_YEAR, finalYear) : FOUNDED_YEAR;
+    return { years, step, y, started: v > 0.012 };
   };
   const initial = compute(reduce ? 1 : 0);
   const [phaseYears, setPhaseYears] = useState(initial.years);
   const [mapStep, setMapStep] = useState(reduce ? MAP_STEPS.length : initial.step);
-  const [stop, setStop] = useState(reduce ? stops.length - 1 : initial.s);
+  const [year, setYear] = useState(initial.y);
   const apply = (v: number) => {
     const c = compute(v);
     setPhaseYears(c.years);
     setMapStep(c.step);
-    setStop(c.s);
+    setYear(c.y);
+    // Tell the hero which act is running so it can slide aside instead of being covered.
+    const host = trackRef.current?.closest(".hero-legacy");
+    if (host) host.setAttribute("data-act", !c.started ? "hero" : c.years ? "years" : "map");
   };
   useMotionValueEvent(p, "change", apply);
-  useEffect(() => apply(p.get()), [stops]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => apply(p.get()), [finalYear]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const year = stops[Math.min(stop, stops.length - 1)];
+  // Supporting cards follow the last milestone stop that has been passed.
+  let stop = 0;
+  stops.forEach((st, i) => {
+    if (year >= st) stop = i;
+  });
   const idx = year - FOUNDED_YEAR;
-  const isLast = stop === stops.length - 1;
+  const isLast = year >= finalYear;
 
   return (
     <section className="legacy-section" id="legacy" aria-labelledby="legacy-title">
       <div className="legacy-track" ref={trackRef}>
-        <div className="legacy-stage" data-phase={phaseYears ? "years" : "map"}>
+        <div
+          className="legacy-stage"
+          data-phase={phaseYears ? "years" : "map"}
+          style={{ ["--lc-photo" as string]: `url(${heroImage.url})` }}
+        >
           <motion.div className="lc-veil" style={{ opacity: veil }} aria-hidden="true" />
 
           <div className="lc-map">
@@ -286,12 +349,12 @@ export function LegacyExperience() {
             </div>
 
             <div className="lc-bignum" aria-hidden="true">
-              <Odometer value={year} />
+              <Odometer value={year} instant={!!reduce} />
             </div>
 
             {phaseYears && (
               <AnimatePresence mode="wait">
-                <StopCards key={stop} stop={stop} year={year} isLast={isLast} span={span} />
+                <StopCards key={stop} stop={stop} year={year} isLast={isLast} />
               </AnimatePresence>
             )}
 
