@@ -12,7 +12,7 @@ import {
 import { ArrowUpRight } from "lucide-react";
 
 import { AREAS, COAST, COVERAGE_H, COVERAGE_W, GRID_LAT, GRID_LON, LONDON_AREAS, LONDON_H, LONDON_W, OFFICES, REGION_ANCHOR, REGION_COUNTS } from "../lib/uk-coverage";
-import { aboutCompanyImage, constructionImage, eventsImage, heroImage, retailImage } from "../lib/images";
+import { aboutCompanyImage, constructionImage, eventsImage, heroImage, logoLight, retailImage } from "../lib/images";
 import { YEARS_OF_EXPERIENCE } from "../lib/site-data";
 
 /** Confirmed founding year. Elapsed years are always derived from this value. */
@@ -441,7 +441,9 @@ export function LegacyExperience() {
 
   const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
   const still = useMotionValue(1);
-  const p = reduce ? still : scrollYProgress;
+  // The 2003 to 2027 years scene now plays by itself at the top of the page (see YearsIntro).
+  // This scroll section only runs the map act, so progress is capped just before the years begin.
+  const p = useTransform(reduce ? still : scrollYProgress, [0, 1], [0, MAP_END - 0.001]);
 
   // The only per-frame work: veil opacity, route draw and a hairline progress bar.
   // The veil never goes fully opaque, so the hero photograph stays alive behind the years.
@@ -493,7 +495,7 @@ export function LegacyExperience() {
   const isLast = year >= finalYear;
 
   return (
-    <section className="legacy-section" id="legacy" aria-labelledby="legacy-title">
+    <section className="legacy-section" id="legacy" aria-label="ESSL coverage across the UK">
       <div className="legacy-track" ref={trackRef}>
         <div
           className="legacy-stage"
@@ -506,35 +508,89 @@ export function LegacyExperience() {
             <RouteMap step={mapStep} draw={draw} card={card} />
           </div>
 
-          <div className="lc-years">
-            <div className="lc-head">
-              <p className="legacy-est">
-                <span className="legacy-est-line" /> Established {FOUNDED_YEAR}
-              </p>
-              <h2 id="legacy-title">
-                A Legacy of Protection. <span>Built on Experience.</span>
-              </h2>
-              <p className="lc-lede">
-                {YEARS_OF_EXPERIENCE} years of commitment to professional security, protecting businesses, properties and
-                people across the United Kingdom.
-              </p>
-            </div>
-
-            <div className="lc-bignum" aria-hidden="true">
-              <Odometer value={year} instant={!!reduce} />
-            </div>
-
-            {phaseYears && (
-              <AnimatePresence mode="wait">
-                <StopCards key={stop} stop={stop} year={year} isLast={isLast} />
-              </AnimatePresence>
-            )}
-
-            <Ruler yearsList={yearsList} idx={idx} />
-          </div>
-
           <motion.span className="legacy-progress" style={{ scaleX: bar }} aria-hidden="true" />
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Years intro: plays by itself when the page opens (no scrolling)     */
+/* ------------------------------------------------------------------ */
+
+const INTRO_LEAD_MS = 900; // pause on the founding year before the years start to run
+const INTRO_RUN_MS = 9500; // time it takes to run from 2003 to the final year
+
+export function YearsIntro() {
+  const reduce = useReducedMotion();
+  const [finalYear, setFinalYear] = useState(() => displayYear());
+  const [year, setYear] = useState(FOUNDED_YEAR);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    const end = displayYear();
+    setFinalYear(end);
+    if (reduce) {
+      setYear(end);
+      setDone(true);
+      return;
+    }
+    let raf = 0;
+    let startAt = 0;
+    const tick = (now: number) => {
+      if (!startAt) startAt = now;
+      const t = Math.min(1, Math.max(0, (now - startAt - INTRO_LEAD_MS) / INTRO_RUN_MS));
+      const y = FOUNDED_YEAR + Math.min(end - FOUNDED_YEAR, Math.floor(Math.pow(t, 1 / YEAR_CURVE) * (end - FOUNDED_YEAR + 1)));
+      setYear(y);
+      if (t < 1) raf = requestAnimationFrame(tick);
+      else setDone(true);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [reduce]);
+
+  const stops = useMemo(() => [...BASE_STOPS, finalYear], [finalYear]);
+  const yearsList = useMemo(() => Array.from({ length: finalYear - FOUNDED_YEAR + 1 }, (_, i) => FOUNDED_YEAR + i), [finalYear]);
+  let stop = 0;
+  stops.forEach((st, i) => {
+    if (year >= st) stop = i;
+  });
+  const idx = year - FOUNDED_YEAR;
+  const isLast = year >= finalYear;
+
+  return (
+    <section className="years-intro" id="years-intro" aria-label={`ESSL, established ${FOUNDED_YEAR}`}>
+      <div className="legacy-stage" data-phase="years" style={{ ["--lc-photo" as string]: `url(${heroImage.url})` }}>
+        <div className="lc-veil" style={{ opacity: 0.72 }} aria-hidden="true" />
+        <div className="lc-years">
+          <div className="lc-head">
+            <img className="yi-logo" src={logoLight.url} alt="ESSL, European Security Services" />
+            <p className="legacy-est">
+              <span className="legacy-est-line" /> Established {FOUNDED_YEAR}
+            </p>
+            <h2>
+              A Legacy of Protection. <span>Built on Experience.</span>
+            </h2>
+            <p className="lc-lede">
+              {YEARS_OF_EXPERIENCE} years of commitment to professional security, protecting businesses, properties and
+              people across the United Kingdom.
+            </p>
+          </div>
+
+          <div className="lc-bignum" aria-hidden="true">
+            <Odometer value={year} instant={!!reduce} />
+          </div>
+
+          <AnimatePresence mode="wait">
+            <StopCards key={stop} stop={stop} year={year} isLast={isLast} />
+          </AnimatePresence>
+
+          <Ruler yearsList={yearsList} idx={idx} />
+        </div>
+        <a className="yi-skip" href="#home" data-done={done ? "true" : undefined}>
+          {done ? "Continue" : "Skip intro"} <ArrowUpRight size={13} />
+        </a>
       </div>
     </section>
   );

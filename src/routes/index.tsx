@@ -28,7 +28,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { SiteLayout } from "../components/site-layout";
 
-import { LegacyExperience } from "../components/legacy-experience";
+import { LegacyExperience, YearsIntro } from "../components/legacy-experience";
 
 import {
   heroImage,
@@ -337,6 +337,7 @@ function CountUp({ to, delay = 0 }: { to: number; delay?: number }) {
 function HomePage() {
   return (
     <SiteLayout>
+          <YearsIntro />
           <div className="hero-legacy">
           <div className="hero-pin">
           <section className="hero-section" id="home" aria-labelledby="hero-title">

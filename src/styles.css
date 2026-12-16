@@ -5519,3 +5519,50 @@ header[id] {
   border: 0;
   border-radius: 16px;
 }
+
+/* ---- years intro: auto-plays at the top of the home page ---- */
+.years-intro {
+  position: relative;
+  z-index: 3;
+  color: var(--ice);
+}
+.years-intro .legacy-stage {
+  position: relative;
+}
+.yi-logo {
+  display: block;
+  width: auto;
+  height: clamp(40px, 6vh, 58px);
+  margin-bottom: 14px;
+}
+.yi-skip {
+  position: absolute;
+  z-index: 4;
+  right: max(24px, calc((100vw - 1240px) / 2 + 24px));
+  bottom: clamp(88px, 14vh, 130px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid rgba(150, 220, 255, 0.35);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice);
+  background: rgba(5, 8, 16, 0.35);
+  backdrop-filter: blur(8px);
+}
+.yi-skip[data-done="true"] {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+/* the scroll section below now only runs the map act, so it needs far less scroll */
+.hero-legacy .legacy-track {
+  height: 300vh;
+}
+@media (max-width: 900px) {
+  .hero-legacy .legacy-track {
+    height: 280vh;
+  }
+}
