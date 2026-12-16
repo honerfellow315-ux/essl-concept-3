@@ -28,7 +28,8 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { SiteLayout } from "../components/site-layout";
 
-import { LegacyExperience, YearsIntro } from "../components/legacy-experience";
+import { LegacyExperience } from "../components/legacy-experience";
+import { YearsIntro } from "../components/years-intro";
 
 import {
   heroImage,
