@@ -12,6 +12,9 @@ import {
   retailImage,
 } from "./images";
 
+/** Founded 2003, site launches 2027: 24 years. Client-confirmed. Use this everywhere instead of typing a number. */
+export const YEARS_OF_EXPERIENCE = 24;
+
 /** Company-wide facts (from esslondon.com). Edit here until the admin panel takes over. */
 export const COMPANY = {
   name: "European Security Services (London) Limited",

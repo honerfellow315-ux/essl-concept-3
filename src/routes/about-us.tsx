@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { SiteLayout } from "../components/site-layout";
 import { AccreditationStrip, Eyebrow, PageHero, QuoteBand, Reveal } from "../components/page-parts";
-import { COMPANY } from "../lib/site-data";
+import { COMPANY, YEARS_OF_EXPERIENCE } from "../lib/site-data";
 import { aboutCompanyImage, aboutDetailImage } from "../lib/images";
 
 export const Route = createFileRoute("/about-us")({
@@ -55,7 +55,7 @@ function AboutPage() {
           <Eyebrow>Why choose us</Eyebrow>
           <div className="card-grid four">
             {[
-              ["Founded in 2003", "More than two decades of professional protection."],
+              ["Founded in 2003", `${YEARS_OF_EXPERIENCE} years of professional protection.`],
               ["Nationwide coverage", "Postcode-area coverage across the UK, from London to Leeds and beyond."],
               ["24/7 support", "Our control room and operations team work around the clock."],
               ["Client application", "Schedules, book-on/off, patrol logs and timesheets in your pocket."],

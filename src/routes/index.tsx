@@ -54,6 +54,7 @@ import {
   doorsImage,
   patrolImage,
 } from "../lib/images";
+import { YEARS_OF_EXPERIENCE } from "../lib/site-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -499,7 +500,7 @@ function HomePage() {
                   <em>businesses</em> and peace.
                 </h2>
                 <p className="lead-copy">
-                  ESSL is a trusted name in security across London and beyond. With over 30 years of
+                  ESSL is a trusted name in security across London and beyond. With {YEARS_OF_EXPERIENCE} years of
                   industry expertise, we are committed to delivering tailored security solutions not
                   only within London but also in surrounding regions including Leeds, Bradford,
                   Darlington, Newcastle, Middlesbrough, Hull, York, and more.

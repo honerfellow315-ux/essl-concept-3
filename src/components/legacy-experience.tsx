@@ -13,6 +13,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { AREAS, COAST, COVERAGE_H, COVERAGE_W, GRID_LAT, GRID_LON, LONDON_AREAS, LONDON_H, LONDON_W, OFFICES, REGION_ANCHOR, REGION_COUNTS } from "../lib/uk-coverage";
 import { aboutCompanyImage, constructionImage, eventsImage, heroImage, retailImage } from "../lib/images";
+import { YEARS_OF_EXPERIENCE } from "../lib/site-data";
 
 /** Confirmed founding year. Elapsed years are always derived from this value. */
 export const FOUNDED_YEAR = 2003;
@@ -514,7 +515,7 @@ export function LegacyExperience() {
                 A Legacy of Protection. <span>Built on Experience.</span>
               </h2>
               <p className="lc-lede">
-                Over two decades of commitment to professional security, protecting businesses, properties and
+                {YEARS_OF_EXPERIENCE} years of commitment to professional security, protecting businesses, properties and
                 people across the United Kingdom.
               </p>
             </div>

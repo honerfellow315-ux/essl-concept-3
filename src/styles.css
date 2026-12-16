@@ -5451,3 +5451,34 @@ header[id] {
     position: static;
   }
 }
+
+/* privacy policy + CSR (step 1 content import) */
+.policy-defs {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+}
+.policy-defs li + li {
+  margin-top: 12px;
+}
+.policy-defs span {
+  font-weight: 600;
+  color: var(--blue);
+  margin-right: 6px;
+}
+.policy-block {
+  margin-top: 34px;
+}
+.policy-block h2 {
+  margin-bottom: 10px;
+}
+.policy-contact {
+  margin-top: 40px;
+}
+.csr-card img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 16px;
+  margin-bottom: 18px;
+}
