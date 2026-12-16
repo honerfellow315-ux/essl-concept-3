@@ -79,7 +79,7 @@ function Odometer({ value, instant }: { value: number; instant: boolean }) {
               initial={instant ? false : { y: "70%", opacity: 0 }}
               animate={{ y: "0%", opacity: 1 }}
               exit={{ y: instant ? "0%" : "-70%", opacity: 0 }}
-              transition={{ duration: instant ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: instant ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
             >
               {d}
             </motion.span>
@@ -380,7 +380,7 @@ function StopCards({
       exit="gone"
       variants={{
         hidden: {},
-        show: { transition: { staggerChildren: intro ? 0.12 : 0.06, delayChildren: intro && stop === 0 ? 1.5 : 0.05 } },
+        show: { transition: { staggerChildren: intro ? 0.09 : 0.06, delayChildren: intro && stop === 0 ? 0.85 : 0.04 } },
         gone: {},
       }}
     >
@@ -431,9 +431,9 @@ function StopCards({
 }
 
 const LIQUID_CARD = {
-  hidden: { opacity: 0, x: 90, scale: 0.55, rotate: 4 },
-  show: { opacity: 1, x: 0, scale: 1, rotate: 0, transition: { type: "spring" as const, stiffness: 130, damping: 15, mass: 0.9 } },
-  gone: { opacity: 0, x: 60, scale: 0.85, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] as const } },
+  hidden: { opacity: 0, x: 60, scale: 0.8 },
+  show: { opacity: 1, x: 0, scale: 1, transition: { type: "spring" as const, stiffness: 190, damping: 20, mass: 0.8 } },
+  gone: { opacity: 0, x: 30, scale: 0.94, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] as const } },
 };
 
 const CARD = {
@@ -445,11 +445,14 @@ const CARD = {
 function Ruler({ yearsList, idx }: { yearsList: number[]; idx: number }) {
   const stops = useMemo(() => new Set<number | undefined>([...BASE_STOPS, yearsList[yearsList.length - 1]]), [yearsList]);
   const pos = (idx + 0.5) * TICK;
+  const total = yearsList.length * TICK;
   return (
     <div className="lc-ruler" aria-hidden="true">
-      <div className="lc-ruler-track" style={{ transform: `translate3d(calc(50vw - ${pos}px), 0, 0)`, width: yearsList.length * TICK }}>
+      <div className="lc-ruler-track" style={{ transform: `translate3d(calc(50vw - ${pos}px), 0, 0)`, width: total }}>
         <span className="lc-ruler-line" />
-        <span className="lc-ruler-fill" style={{ width: pos }} />
+        {/* the "snake": a glowing body that grows year by year, with a bright head */}
+        <span className="lc-ruler-fill" style={{ width: total, transform: `scaleX(${pos / total})` }} />
+        <span className="lc-ruler-head" style={{ transform: `translate3d(${pos}px, 0, 0)` }} />
         {yearsList.map((y, i) => (
           <i
             key={y}
@@ -565,10 +568,10 @@ export function LegacyExperience() {
 /* home page. No scrolling involved.                                   */
 /* ------------------------------------------------------------------ */
 
-const INTRO_LEAD_MS = 1600; // show time: logo, headline and cards build in on the founding year before the years run
-const INTRO_RUN_MS = 7000; // 2003 to the final year
-const INTRO_HOLD_MS = 1100; // rest on the final year before the screen opens
-const INTRO_OPEN_S = 1.25; // length of the opening zoom
+const INTRO_LEAD_MS = 900; // show time: logo, headline and cards build in on the founding year before the years run
+const INTRO_RUN_MS = 5200; // 2003 to the final year
+const INTRO_HOLD_MS = 650; // rest on the final year before the screen opens
+const INTRO_OPEN_S = 0.8; // length of the opening zoom
 
 /** Each era gets its own background photograph. An era runs from its start year up to the next start year. */
 const ERA_STARTS = [2003, 2005, 2010, 2015, 2020, 2025];
@@ -586,6 +589,8 @@ export function YearsIntro() {
   const [year, setYear] = useState(FOUNDED_YEAR);
   const [phase, setPhase] = useState<"play" | "open" | "gone">("play");
   const photoRef = useRef<HTMLDivElement>(null);
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
 
   // Players with reduced-motion settings never see the intro.
   useEffect(() => {
@@ -612,10 +617,12 @@ export function YearsIntro() {
     let hold = 0;
     let startAt = 0;
     const tick = (now: number) => {
+      // once the screen is opening (or skipped) the counter stops: no more React work during the exit
+      if (phaseRef.current !== "play") return;
       if (!startAt) startAt = now;
       const t = Math.min(1, Math.max(0, (now - startAt - INTRO_LEAD_MS) / INTRO_RUN_MS));
       const y = FOUNDED_YEAR + Math.min(end - FOUNDED_YEAR, Math.floor(Math.pow(t, 1 / YEAR_CURVE) * (end - FOUNDED_YEAR + 1)));
-      setYear(y);
+      setYear((prev) => (prev === y ? prev : y));
       // the photo card glides from the top right corner to the bottom left corner over the whole run
       const eased = t * 0.6 + t * t * (3 - 2 * t) * 0.4;
       photoRef.current?.style.setProperty("--p", eased.toFixed(4));
@@ -653,8 +660,9 @@ export function YearsIntro() {
       id="years-intro"
       aria-label={`ESSL, established ${FOUNDED_YEAR}`}
       initial={false}
-      animate={phase === "open" ? { scale: 7, opacity: 0 } : { scale: 1, opacity: 1 }}
-      transition={{ duration: phase === "open" ? INTRO_OPEN_S : 0, ease: [0.76, 0, 0.24, 1] }}
+      data-phase={phase}
+      animate={phase === "open" ? { y: "-100%" } : { y: "0%" }}
+      transition={{ duration: phase === "open" ? INTRO_OPEN_S : 0, ease: [0.7, 0, 0.2, 1] }}
       onAnimationComplete={() => {
         if (phase === "open") setPhase("gone");
       }}
@@ -676,6 +684,7 @@ export function YearsIntro() {
         <div className="lc-years">
           <div className="lc-head">
             <img className="yi-logo" src={orbitSymbol.url} alt="ESSL, European Security Services" />
+            <div className="yi-head-text">
             <p className="legacy-est">
               <span className="legacy-est-line" /> Established {FOUNDED_YEAR}
             </p>
@@ -695,10 +704,12 @@ export function YearsIntro() {
                 );
               })}
             </h2>
+            </div>
           </div>
 
           <span className="yi-ring" key={`ring-${stop}`} aria-hidden="true" />
 
+          <span className="yi-glow" data-last={isLast ? "true" : undefined} aria-hidden="true" />
           <div className="lc-bignum" aria-hidden="true" data-last={isLast ? "true" : undefined}>
             <Odometer value={year} instant={false} />
           </div>
