@@ -5,8 +5,6 @@ import {
   doorsImage,
   eventsImage,
   facilitiesImage,
-  heroImage,
-  insightsImage,
   mannedGuardingImage,
   patrolImage,
   retailImage,
@@ -67,13 +65,6 @@ export const TESTIMONIALS = [
   },
 ] as const;
 
-export const COMMON_WHY = [
-  "Highly trained, SIA-licensed and fully vetted officers",
-  "Fully insured and backed by our 24/7 operations team",
-  "Real-time reporting and GPS tracking",
-  "Bespoke service agreements built around your site",
-] as const;
-
 export type ServiceItem = {
   slug: string;
   title: string;
@@ -89,11 +80,6 @@ export type ServiceItem = {
   /** shown in the header dropdown and the footer */
   featured: boolean;
 };
-
-const draftIntro = (title: string, short: string) => [
-  short,
-  `${title} is delivered by SIA-licensed, fully vetted officers and supported by ESSL's 24/7 control room. Every service is tailored to the site, with a risk assessment and a plan built around your premises.`,
-];
 
 export const SERVICES: ServiceItem[] = [
   {
@@ -286,65 +272,6 @@ export const SERVICES: ServiceItem[] = [
   },
 ];
 
-/**
- * Not shown on the site for now (live esslondon.com pages for these return 404).
- * To bring one back: move it into SERVICES above and add its text.
- */
-export const HIDDEN_SERVICES: ServiceItem[] = [
-  {
-    slug: "key-holding-alarm-response",
-    title: "Key Holding & Alarm Response",
-    short: "Key holding and alarm response across 58 postcode areas.",
-    image: aboutDetailImage.url,
-    alt: "Security officer at a commercial entrance",
-    intro: draftIntro("Key holding and alarm response", "Key holding and alarm response across 58 postcode areas."),
-    includes: [],
-    why: [...COMMON_WHY],
-    faqs: [],
-    migrated: false,
-    featured: false,
-  },
-  {
-    slug: "remote-monitoring",
-    title: "Remote Monitoring",
-    short: "Remote monitoring supported by ESSL's 24/7 control room.",
-    image: insightsImage.url,
-    alt: "Security control and monitoring",
-    intro: draftIntro("Remote monitoring", "Remote monitoring supported by ESSL's 24/7 control room."),
-    includes: [],
-    why: [...COMMON_WHY],
-    faqs: [],
-    migrated: false,
-    featured: false,
-  },
-  {
-    slug: "dog-handlers",
-    title: "Dog Handlers",
-    short: "Professional dog handling as part of a complete security plan.",
-    image: heroImage.url,
-    alt: "Security professional on patrol",
-    intro: draftIntro("Dog handling", "Professional dog handling as part of a complete security plan."),
-    includes: [],
-    why: [...COMMON_WHY],
-    faqs: [],
-    migrated: false,
-    featured: false,
-  },
-  {
-    slug: "close-protection",
-    title: "Close Protection",
-    short: "Discreet close protection tailored to the people and places you need protected.",
-    image: aboutCompanyImage.url,
-    alt: "Close protection officer in an urban setting",
-    intro: draftIntro("Close protection", "Discreet close protection tailored to the people and places you need protected."),
-    includes: [],
-    why: [...COMMON_WHY],
-    faqs: [],
-    migrated: false,
-    featured: false,
-  },
-];
-
 export const serviceBySlug = (slug: string) => SERVICES.find((s) => s.slug === slug);
 
 export type NewsArticle = {
@@ -451,4 +378,4 @@ export const AREA_NAMES: Record<string, string> = {
 };
 
 /** Flip to false before launch to hide the "content is being migrated" badges. */
-export const SHOW_DRAFT_NOTES = true;
+export const SHOW_DRAFT_NOTES = false;

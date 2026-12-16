@@ -1,29 +1,18 @@
-# Screenshot Perfect
+# ESSL website
 
-Implement exactly the screenshot and nothing else
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/7bb1eeb0-9111-4973-bd46-c6b55e46565b).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Website for European Security Services (London) Limited, built with TanStack Start, React and Tailwind CSS.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+bun install
+bun dev        # http://localhost:8080
+bun run build  # production build (Vercel target)
 ```
 
-## Deploying to Vercel
-1. Push this folder to GitHub (or run `vercel` from the CLI).
-2. Import the repo in Vercel. `vercel.json` already sets `bun install` / `bun run build`; the Nitro `vercel` preset produces `.vercel/output` automatically.
-3. Replace the placeholder photos in `public/images/*.jpg` with final photography (keep the same filenames), and replace `public/favicon.ico` with the supplied favicon.
+## Structure
+
+- `src/routes/` – pages (home, about, services, people, impact, coverage, news, contact, privacy)
+- `src/components/` – shared layout and page parts
+- `src/lib/site-data.ts` – company details, services, news and other page content
+- `public/images/` – local images
