@@ -5520,43 +5520,6 @@ header[id] {
   border-radius: 16px;
 }
 
-/* ---- years intro: auto-plays at the top of the home page ---- */
-.years-intro {
-  position: relative;
-  z-index: 3;
-  color: var(--ice);
-}
-.years-intro .legacy-stage {
-  position: relative;
-}
-.yi-logo {
-  display: block;
-  width: auto;
-  height: clamp(40px, 6vh, 58px);
-  margin-bottom: 14px;
-}
-.yi-skip {
-  position: absolute;
-  z-index: 4;
-  right: max(24px, calc((100vw - 1240px) / 2 + 24px));
-  bottom: clamp(88px, 14vh, 130px);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border: 1px solid rgba(150, 220, 255, 0.35);
-  border-radius: 999px;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ice);
-  background: rgba(5, 8, 16, 0.35);
-  backdrop-filter: blur(8px);
-}
-.yi-skip[data-done="true"] {
-  border-color: var(--cyan);
-  color: var(--cyan);
-}
 /* the scroll section below now only runs the map act, so it needs far less scroll */
 .hero-legacy .legacy-track {
   height: 300vh;
@@ -5564,5 +5527,134 @@ header[id] {
 @media (max-width: 900px) {
   .hero-legacy .legacy-track {
     height: 280vh;
+  }
+}
+
+/* ---- opening animation: full-screen overlay above the header ---- */
+.years-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  color: var(--ice);
+  background: var(--obsidian);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.years-intro .legacy-stage {
+  position: relative;
+  height: 100svh;
+  min-height: 0;
+  padding-top: 0;
+}
+.yi-bg {
+  position: absolute;
+  inset: 0;
+}
+.yi-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.yi-bg-img[data-on="true"] {
+  opacity: 0.62;
+}
+.years-intro .lc-veil {
+  opacity: 0.6;
+}
+.years-intro .lc-years {
+  inset: 0;
+}
+.yi-logo {
+  display: block;
+  width: auto;
+  height: clamp(40px, 7vh, 64px);
+  margin-bottom: 14px;
+}
+.years-intro .lc-head {
+  top: clamp(18px, 4vh, 40px);
+}
+/* the year sits in the middle of the screen with nothing on top of it */
+.years-intro .lc-bignum {
+  inset: 0;
+  align-items: center;
+  font-size: min(24vw, 40svh);
+  transform: none;
+}
+/* the year strip sits right at the bottom edge */
+.years-intro .lc-ruler {
+  bottom: clamp(14px, 3vh, 30px);
+}
+.years-intro .lc-ruler-track {
+  transition: transform 0.3s linear;
+}
+/* cards live in the corners, clear of the year */
+.years-intro .lc-card-years,
+.years-intro .lc-card-fact,
+.years-intro .lc-card-cta {
+  bottom: clamp(84px, 14vh, 124px);
+}
+.years-intro .lc-card-photo {
+  width: 150px;
+}
+.yi-skip {
+  position: absolute;
+  z-index: 4;
+  top: clamp(18px, 4vh, 40px);
+  right: max(24px, calc((100vw - 1240px) / 2 + 24px));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid rgba(150, 220, 255, 0.35);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice);
+  background: rgba(5, 8, 16, 0.4);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+/* with the skip button at the top right, the photo card steps down beside it */
+.years-intro .lc-card-photo {
+  top: clamp(64px, 11vh, 100px);
+}
+@media (max-width: 1200px) {
+  .years-intro .lc-bignum {
+    font-size: min(20vw, 36svh);
+  }
+  .years-intro .lc-card-fact,
+  .years-intro .lc-card-cta {
+    width: 220px;
+  }
+}
+@media (max-width: 700px) {
+  .years-intro .lc-bignum {
+    font-size: min(30vw, 30svh);
+  }
+  .years-intro .lc-card-photo,
+  .years-intro .lc-card-fact {
+    display: none;
+  }
+  .years-intro .lc-card-years {
+    left: 16px;
+    width: 120px;
+    padding: 12px 14px;
+  }
+  .years-intro .lc-card-years strong {
+    font-size: 2.2rem;
+  }
+  .years-intro .lc-card-cta {
+    right: 16px;
+    left: 146px;
+    width: auto;
+    padding: 12px 14px;
+  }
+  .years-intro .lc-head h2 {
+    font-size: 1.1rem;
   }
 }

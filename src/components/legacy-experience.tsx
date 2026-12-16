@@ -12,8 +12,7 @@ import {
 import { ArrowUpRight } from "lucide-react";
 
 import { AREAS, COAST, COVERAGE_H, COVERAGE_W, GRID_LAT, GRID_LON, LONDON_AREAS, LONDON_H, LONDON_W, OFFICES, REGION_ANCHOR, REGION_COUNTS } from "../lib/uk-coverage";
-import { aboutCompanyImage, constructionImage, eventsImage, heroImage, logoLight, retailImage } from "../lib/images";
-import { YEARS_OF_EXPERIENCE } from "../lib/site-data";
+import { aboutCompanyImage, aboutDetailImage, constructionImage, eventsImage, heroImage, logoLight, retailImage } from "../lib/images";
 
 /** Confirmed founding year. Elapsed years are always derived from this value. */
 export const FOUNDED_YEAR = 2003;
@@ -350,7 +349,7 @@ function UK_GRID(w: number, h: number) {
 /* Years act                                                           */
 /* ------------------------------------------------------------------ */
 
-function StopCards({ stop, year, isLast }: { stop: number; year: number; isLast: boolean }) {
+function StopCards({ stop, year, isLast, onCta }: { stop: number; year: number; isLast: boolean; onCta?: () => void }) {
   const elapsed = year - FOUNDED_YEAR;
   const milestone = MILESTONES[year];
   const fact = FACTS[stop % FACTS.length] ?? FACTS[0]!;
@@ -377,7 +376,16 @@ function StopCards({ stop, year, isLast }: { stop: number; year: number; isLast:
       {isLast ? (
         <motion.article className="lc-card lc-card-cta" variants={CARD}>
           <p>Professional security shaped by experience, standards and commitment.</p>
-          <a className="button button-primary" href="#about">
+          <a
+            className="button button-primary"
+            href="#about"
+            onClick={(e) => {
+              if (onCta) {
+                e.preventDefault();
+                onCta();
+              }
+            }}
+          >
             Discover the ESSL Difference <ArrowUpRight size={15} />
           </a>
         </motion.article>
@@ -516,27 +524,49 @@ export function LegacyExperience() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Years intro: plays by itself when the page opens (no scrolling)     */
+/* Opening animation: covers the whole screen when the page opens,     */
+/* runs 2003 to the launch year by itself, then zooms open onto the    */
+/* home page. No scrolling involved.                                   */
 /* ------------------------------------------------------------------ */
 
-const INTRO_LEAD_MS = 900; // pause on the founding year before the years start to run
-const INTRO_RUN_MS = 9500; // time it takes to run from 2003 to the final year
+const INTRO_LEAD_MS = 500; // pause on the founding year before the years start to run
+const INTRO_RUN_MS = 6000; // 2003 to the final year (the whole run stays under 7 seconds)
+const INTRO_HOLD_MS = 800; // rest on the final year before the screen opens
+const INTRO_OPEN_S = 1.25; // length of the opening zoom
+
+/** Each era gets its own background photograph. An era runs from its start year up to the next start year. */
+const ERA_STARTS = [2003, 2005, 2010, 2015, 2020, 2025];
+const ERA_PHOTOS = [heroImage, aboutCompanyImage, constructionImage, eventsImage, retailImage, aboutDetailImage];
 
 export function YearsIntro() {
   const reduce = useReducedMotion();
   const [finalYear, setFinalYear] = useState(() => displayYear());
   const [year, setYear] = useState(FOUNDED_YEAR);
-  const [done, setDone] = useState(false);
+  const [phase, setPhase] = useState<"play" | "open" | "gone">("play");
 
+  // Players with reduced-motion settings never see the intro.
   useEffect(() => {
+    if (reduce) setPhase("gone");
+  }, [reduce]);
+
+  // The page does not scroll while the intro is on screen.
+  useEffect(() => {
+    if (phase === "gone") return;
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prev;
+    };
+  }, [phase]);
+
+  // Time-driven year counter.
+  useEffect(() => {
+    if (reduce) return;
     const end = displayYear();
     setFinalYear(end);
-    if (reduce) {
-      setYear(end);
-      setDone(true);
-      return;
-    }
     let raf = 0;
+    let hold = 0;
     let startAt = 0;
     const tick = (now: number) => {
       if (!startAt) startAt = now;
@@ -544,11 +574,16 @@ export function YearsIntro() {
       const y = FOUNDED_YEAR + Math.min(end - FOUNDED_YEAR, Math.floor(Math.pow(t, 1 / YEAR_CURVE) * (end - FOUNDED_YEAR + 1)));
       setYear(y);
       if (t < 1) raf = requestAnimationFrame(tick);
-      else setDone(true);
+      else hold = window.setTimeout(() => setPhase((p) => (p === "play" ? "open" : p)), INTRO_HOLD_MS);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(hold);
+    };
   }, [reduce]);
+
+  const open = () => setPhase((p) => (p === "play" ? "open" : p));
 
   const stops = useMemo(() => [...BASE_STOPS, finalYear], [finalYear]);
   const yearsList = useMemo(() => Array.from({ length: finalYear - FOUNDED_YEAR + 1 }, (_, i) => FOUNDED_YEAR + i), [finalYear]);
@@ -556,13 +591,36 @@ export function YearsIntro() {
   stops.forEach((st, i) => {
     if (year >= st) stop = i;
   });
+  let era = 0;
+  ERA_STARTS.forEach((st, i) => {
+    if (year >= st) era = i;
+  });
   const idx = year - FOUNDED_YEAR;
   const isLast = year >= finalYear;
+  const photo = ERA_PHOTOS[era] ?? heroImage;
+
+  if (phase === "gone") return null;
 
   return (
-    <section className="years-intro" id="years-intro" aria-label={`ESSL, established ${FOUNDED_YEAR}`}>
-      <div className="legacy-stage" data-phase="years" style={{ ["--lc-photo" as string]: `url(${heroImage.url})` }}>
-        <div className="lc-veil" style={{ opacity: 0.72 }} aria-hidden="true" />
+    <motion.section
+      className="years-intro"
+      id="years-intro"
+      aria-label={`ESSL, established ${FOUNDED_YEAR}`}
+      initial={false}
+      animate={phase === "open" ? { scale: 7, opacity: 0 } : { scale: 1, opacity: 1 }}
+      transition={{ duration: phase === "open" ? INTRO_OPEN_S : 0, ease: [0.76, 0, 0.24, 1] }}
+      onAnimationComplete={() => {
+        if (phase === "open") setPhase("gone");
+      }}
+      style={{ pointerEvents: phase === "open" ? "none" : "auto" }}
+    >
+      <div className="legacy-stage" data-phase="years" style={{ ["--lc-photo" as string]: `url(${photo.url})` }}>
+        <div className="yi-bg" aria-hidden="true">
+          {ERA_PHOTOS.map((img, i) => (
+            <img key={img.url} src={img.url} alt="" className="yi-bg-img" data-on={i === era ? "true" : undefined} />
+          ))}
+        </div>
+        <div className="lc-veil" aria-hidden="true" />
         <div className="lc-years">
           <div className="lc-head">
             <img className="yi-logo" src={logoLight.url} alt="ESSL, European Security Services" />
@@ -572,26 +630,22 @@ export function YearsIntro() {
             <h2>
               A Legacy of Protection. <span>Built on Experience.</span>
             </h2>
-            <p className="lc-lede">
-              {YEARS_OF_EXPERIENCE} years of commitment to professional security, protecting businesses, properties and
-              people across the United Kingdom.
-            </p>
           </div>
 
           <div className="lc-bignum" aria-hidden="true">
-            <Odometer value={year} instant={!!reduce} />
+            <Odometer value={year} instant={false} />
           </div>
 
           <AnimatePresence mode="wait">
-            <StopCards key={stop} stop={stop} year={year} isLast={isLast} />
+            <StopCards key={stop} stop={stop} year={year} isLast={isLast} onCta={open} />
           </AnimatePresence>
 
           <Ruler yearsList={yearsList} idx={idx} />
         </div>
-        <a className="yi-skip" href="#home" data-done={done ? "true" : undefined}>
-          {done ? "Continue" : "Skip intro"} <ArrowUpRight size={13} />
-        </a>
+        <button type="button" className="yi-skip" onClick={open}>
+          Skip intro <ArrowUpRight size={13} />
+        </button>
       </div>
-    </section>
+    </motion.section>
   );
 }
