@@ -50,6 +50,78 @@ function AboutPage() {
         </div>
       </section>
 
+      <section className="section page-section">
+        <div className="shell prose">
+          <Reveal>
+            <Eyebrow>Complete range of professional security management services</Eyebrow>
+            <blockquote className="about-quote">
+              <p>
+                Built on {YEARS_OF_EXPERIENCE} years of security experience, ESSL was founded to provide specialist security
+                services tailored to ensure the safety of people and property.
+              </p>
+              <p>
+                Our foundation and strength of our business is the very people that protect our clients daily. Our staff are
+                experienced, and tailor trained to meet client standards.
+              </p>
+              <p>
+                As a business we emphasise on innovative solutions and technology to support our services.
+              </p>
+            </blockquote>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="section page-section is-tint">
+        <div className="shell">
+          <Eyebrow>Mission, vision and goal</Eyebrow>
+          <div className="card-grid three">
+            {[
+              [
+                "Our Mission",
+                "At ESSL, our mission is to deliver innovative and dependable security solutions that protect people, property, and peace of mind. We are dedicated to excellence, continual improvement, and earning the trust of our clients through integrity and performance.",
+              ],
+              [
+                "Our Vision",
+                "To be a leading force in the security industry by setting new standards in reliability, technology, and customer satisfaction. ESSL envisions a safer environment for all, driven by smart solutions and trusted service.",
+              ],
+              [
+                "Our Goal",
+                "To consistently provide reliable, tailored, and forward-thinking security services that meet evolving challenges. We strive to safeguard communities and businesses while building lasting partnerships based on trust and results.",
+              ],
+            ].map(([t, d]) => (
+              <Reveal key={t} className="info-card">
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section page-section">
+        <div className="shell">
+          <Eyebrow>Our commitment</Eyebrow>
+          <h2>Delivering security with excellence</h2>
+          <div className="card-grid two">
+            {[
+              [
+                "People-Driven Culture",
+                "Our team is our greatest asset. We foster an environment of respect, recognition, and open communication, ensuring every team member feels empowered.",
+              ],
+              [
+                "Trusted Partnerships",
+                "We don\u2019t just provide a service\u2014we build lasting relationships. ESSL is dedicated to cultivating long-term partnerships founded on trust, transparency, and mutual growth.",
+              ],
+            ].map(([t, d]) => (
+              <Reveal key={t} className="info-card">
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="section page-section is-tint">
         <div className="shell">
           <Eyebrow>Why choose us</Eyebrow>

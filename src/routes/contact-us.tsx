@@ -44,9 +44,19 @@ function ContactPage() {
       <PageHero
         eyebrow="Contact us"
         title={<>Get your free, <em>no-obligation quote.</em></>}
-        lead="Tell us about your site and we will come back with a tailored security plan."
+        lead="We operate 24 hours a day, 7 days a week, including public holidays."
         crumbs={[{ label: "Contact us" }]}
       />
+      <section className="section page-section is-tint">
+        <div className="shell prose">
+          <Eyebrow>We always send</Eyebrow>
+          <h2>Quick Response</h2>
+          <p>
+            We have highly trained staff available that implement security measures around any Retail, Commercial or
+            Industrial Site.
+          </p>
+        </div>
+      </section>
       <section className="section page-section">
         <div className="shell contact-grid">
           <form className="contact-form" onSubmit={onSubmit}>
@@ -91,6 +101,7 @@ function ContactPage() {
               How can we help?
               <textarea name="message" rows={5} />
             </label>
+            <p className="form-lead">Whenever you need us, we&rsquo;re here for you.</p>
             <button className="button button-primary" type="submit">
               Send enquiry <ArrowUpRight size={15} />
             </button>
@@ -98,12 +109,12 @@ function ContactPage() {
           </form>
 
           <aside className="contact-side">
-            <Eyebrow>Speak to us directly</Eyebrow>
+            <Eyebrow>Let&rsquo;s talk</Eyebrow>
             <a className="contact-line" href={COMPANY.phoneHref}>
-              <Phone size={18} /> {COMPANY.phone}
+              <Phone size={18} /> <span>Contact: {COMPANY.phone}</span>
             </a>
             <a className="contact-line" href={COMPANY.salesPhoneHref}>
-              <Phone size={18} /> {COMPANY.salesPhone} <small>24/7</small>
+              <Phone size={18} /> <span>Sales: {COMPANY.salesPhone}</span> <small>24/7</small>
             </a>
             <a className="contact-line" href={`mailto:${COMPANY.email}`}>
               <Mail size={18} /> {COMPANY.email}
@@ -119,6 +130,20 @@ function ContactPage() {
               </div>
             ))}
           </aside>
+        </div>
+      </section>
+      <section className="section page-section">
+        <div className="shell">
+          <Eyebrow>Find us</Eyebrow>
+          <div className="contact-map">
+            <iframe
+              title="ESSL head office, 240 York Road, Leeds"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4713.019380824939!2d-1.5152177189542084!3d53.798213679882004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48795c660a58d6ad%3A0xb6a5d80b1d692942!2s240%20York%20Rd%2C%20Leeds%20LS9%209BP%2C%20UK!5e0!3m2!1sen!2sus!4v1756632245274!5m2!1sen!2sus"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
         </div>
       </section>
     </SiteLayout>

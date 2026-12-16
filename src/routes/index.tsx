@@ -248,28 +248,29 @@ const locations = [
 
 const questions = [
   {
-    question: "What security services does ESSL provide?",
+    question: "What services does ESSL offer?",
     answer:
-      "ESSL provides manned guarding, construction-site security, event security, door supervision, facilities maintenance, retail security and mobile patrols.",
+      "ESSL delivers a complete array of security solutions, ranging from manned guarding, keyholding and alarm response, to remote monitoring, dog handling, close protection, and state-of-the-art technology systems designed to safeguard people, property, and assets.",
   },
   {
-    question: "Where does ESSL operate?",
+    question: "Are your security officers licensed?",
     answer:
-      "The supplied company information names London, Leeds, Bradford, Darlington, Newcastle, Middlesbrough, Hull and York, as well as surrounding regions.",
+      "Yes. ESSL security officers are all SIA-licensed, thoroughly vetted, and continually trained to ensure adherence to the highest industry standards.",
   },
   {
-    question: "Are ESSL security officers SIA licensed?",
+    question: "Do you offer 24/7 security coverage?",
     answer:
-      "The company brief identifies SIA-approved officers and the SIA Approved Contractor Scheme among its professional standards.",
+      "Yes. Our personnel work around the clock, aided by our 24/7 control room, to provide round-the-clock protection and instant response whenever needed.",
   },
   {
-    question: "Does ESSL offer 24/7 support?",
-    answer: "ESSL states that support is available 24 hours a day, around client requirements.",
+    question: "Are your services flexible to accommodate our business requirements?",
+    answer:
+      "Yes. ESSL tailors special security solutions according to the specific needs of your facility, industry, and level of risk, which maximizes efficiency and value.",
   },
   {
-    question: "How can I request a quotation?",
+    question: "How can I ask for a quote or consultation?",
     answer:
-      "Call 0333 305 0012 or email info@esslondon.co.uk to discuss your requirements with the ESSL team.",
+      "You may conveniently reach us on our website or over the phone to schedule a complimentary consultation and customized quotation for your security requirements.",
   },
 ];
 

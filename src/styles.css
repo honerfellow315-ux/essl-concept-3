@@ -5498,3 +5498,24 @@ header[id] {
 .impact-promise {
   margin-top: 22px;
 }
+
+/* final content round: about quote, contact extras */
+.about-quote {
+  margin: 18px 0 0;
+  padding-left: 22px;
+  border-left: 3px solid currentColor;
+  font-style: italic;
+}
+.about-quote p + p {
+  margin-top: 12px;
+}
+.form-lead {
+  margin: 4px 0 0;
+}
+.contact-map iframe {
+  display: block;
+  width: 100%;
+  height: 380px;
+  border: 0;
+  border-radius: 16px;
+}
