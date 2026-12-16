@@ -431,7 +431,12 @@ export function YearsIntro() {
 
           <div className="yi-body">
             <span className="yi-ring" key={`ring-${stop}`} aria-hidden="true" />
-            <div className="yi-year" aria-hidden="true" data-last={isLast ? "true" : undefined}>
+            <div
+              className="yi-year"
+              aria-hidden="true"
+              data-last={isLast ? "true" : undefined}
+              style={{ ["--yi-photo" as string]: `url(${bgSrc(era)})` }}
+            >
               <span className="yi-glow" />
               <div ref={numRef} className="yi-numwrap">
                 <Digits value={year} />

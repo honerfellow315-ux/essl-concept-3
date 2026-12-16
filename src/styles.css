@@ -5703,7 +5703,14 @@ html[data-yi="play"] .years-intro * { visibility: visible; }
   width: 0.62em;
   height: 1em;
   text-align: center;
-  color: rgba(14, 38, 86, 0.42);
+  /* the photo of the current era shows through the digits (clipped to the glyphs) */
+  color: transparent;
+  background-image: linear-gradient(180deg, rgba(5, 8, 16, 0.05), rgba(5, 8, 16, 0.4)), var(--yi-photo);
+  background-size: 100% 100%, 2.5em auto;
+  background-position: 0 0, calc(var(--i, 0) * -0.62em) 38%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-stroke: 0.012em rgba(150, 220, 255, 0.6);
   animation: yi-digit 0.3s var(--ease) both;
 }
@@ -5712,7 +5719,6 @@ html[data-yi="play"] .years-intro * { visibility: visible; }
   to { opacity: 1; transform: none; }
 }
 .yi-year[data-last="true"] .yi-col {
-  color: rgba(30, 90, 170, 0.5);
   -webkit-text-stroke-color: rgba(205, 248, 255, 0.98);
 }
 /* soft glow behind the year: static gradient, only its opacity changes (once) */
