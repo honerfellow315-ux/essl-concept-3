@@ -1,15 +1,17 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { MotionConfig } from "framer-motion";
+import { MotionConfig, motion, useScroll } from "framer-motion";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ArrowUpRight, BadgeCheck, ChevronDown, Menu, X } from "lucide-react";
 
-import { orbitSymbol, logoRegistered } from "../lib/images";
+import { orbitSymbol, logoRegistered, logoWhite } from "../lib/images";
 import { COMPANY, MAIN_NAV, SERVICES } from "../lib/site-data";
 
 /** Shared chrome (header, footer) for every page. */
 export function SiteLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  // 0 at the top of the page, 1 at the bottom; drives the light around the header
+  const { scrollYProgress } = useScroll();
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
@@ -23,25 +25,29 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         <header className="site-nav">
           <div className="shell">
             <div className="nav-inner">
-              <div className="nav-glass" aria-hidden="true">
-                {Array.from({ length: 8 }, (_, i) => (
-                  <span className="bubble" key={i} />
-                ))}
-              </div>
-              <span className="droplet" aria-hidden="true" />
-              <span className="droplet" aria-hidden="true" />
-              <span className="droplet" aria-hidden="true" />
+              <div className="nav-glass" aria-hidden="true" />
+              <svg className="nav-progress" aria-hidden="true">
+                <defs>
+                  <linearGradient id="nav-orbit" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" stopColor="var(--blue)" />
+                    <stop offset="0.35" stopColor="var(--cyan)" />
+                    <stop offset="0.65" stopColor="var(--lime)" />
+                    <stop offset="1" stopColor="var(--violet)" />
+                  </linearGradient>
+                </defs>
+                <motion.rect
+                  width="100%"
+                  height="100%"
+                  rx="13"
+                  style={{ pathLength: scrollYProgress }}
+                />
+              </svg>
               <Link className="brand-lockup" to="/" aria-label="ESSL home">
-                <span className="brand-top">
-                  <img src={orbitSymbol.url} alt="" width="900" height="424" />
-                  <span className="brand-word">
-                    ESSL<span className="brand-period">.</span>
-                  </span>
-                </span>
-                <span className="brand-full">
-                  European Security Services
-                  <br />
-                  (London) Limited
+                <img className="brand-emblem" src={orbitSymbol.url} alt="" width="900" height="424" />
+                <span className="brand-rule" aria-hidden="true" />
+                {/* official E·S·S·L lettering, cropped from the white logo with CSS */}
+                <span className="brand-wordmark" aria-hidden="true">
+                  <img src={logoWhite.url} alt="" width="1200" height="400" />
                 </span>
               </Link>
             <nav className="desktop-nav" aria-label="Main navigation">
