@@ -156,11 +156,24 @@ export const SERVICES: ServiceItem[] = [
     short: "Protecting valuable equipment, materials, and people across active sites.",
     image: constructionImage.url,
     alt: "Security officer at a London construction site",
-    intro: draftIntro("Construction security", "Protecting valuable equipment, materials, and people across active sites."),
-    includes: [],
-    why: [...COMMON_WHY],
+    intro: [
+      "At European Security Services (London) Ltd (ESSL), we support construction projects of all sizes with tailored manned guarding, mobile patrols, and on-site facilities support. Our teams help you prevent theft, protect staff and visitors, and maintain compliance with health and safety legislation, so your project runs smoothly and securely.",
+    ],
+    includes: [
+      { title: "SIA-licensed Security Guards (static or mobile)", text: "" },
+      { title: "Vehicle & Gatehouse Access Control", text: "" },
+      { title: "On-Site Facilities Maintenance & Cleaning", text: "" },
+      { title: "Builders’ Clean and Final Sparkle Clean", text: "" },
+    ],
+    why: [
+      "Flexible cover for short-term, long-term, or multi-phase projects",
+      "All staff CSCS-aware and site safety inducted",
+      "Emergency-ready 24/7 operations support team",
+      "Transparent service logs, digital check-ins, and daily updates",
+      "Fully compliant with site insurance, CDM regulations, and safety standards",
+    ],
     faqs: [],
-    migrated: false,
+    migrated: true,
     featured: true,
   },
   {
