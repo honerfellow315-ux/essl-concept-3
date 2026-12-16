@@ -3,7 +3,7 @@ import { MotionConfig } from "framer-motion";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ArrowUpRight, BadgeCheck, ChevronDown, Menu, X } from "lucide-react";
 
-import { orbitSymbol, logoLight } from "../lib/images";
+import { orbitSymbol, logoRegistered } from "../lib/images";
 import { COMPANY, MAIN_NAV, SERVICES } from "../lib/site-data";
 
 /** Shared chrome (top line, header, footer) for every page. */
@@ -180,7 +180,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           <div className="footer-logo-band">
             <div className="shell footer-logo-inner">
               <span>EUROPEAN SECURITY SERVICES (LONDON) LIMITED</span>
-              <img src={logoLight.url} alt="ESSL logo" width="116" height="78" loading="lazy" />
+              <img src={logoRegistered.url} alt="ESSL logo" width="220" height="73" loading="lazy" />
               <span>
                 COMPANY REG. {COMPANY.reg} <i>·</i> VAT {COMPANY.vat}
               </span>

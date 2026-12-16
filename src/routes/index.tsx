@@ -45,7 +45,6 @@ import {
   industryResidentialImage,
   industryHospitalityImage,
   orbitSymbol,
-  logoLight,
   logoColour,
   constructionImage,
   eventsImage,
@@ -840,7 +839,7 @@ function HomePage() {
                   <img
                     src={logoColour.url}
                     alt="ESSL logo"
-                    width="112"
+                    width="200"
                     height="75"
                     loading="lazy"
                   />

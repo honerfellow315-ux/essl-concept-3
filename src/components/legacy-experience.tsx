@@ -12,7 +12,7 @@ import {
 import { ArrowUpRight } from "lucide-react";
 
 import { AREAS, COAST, COVERAGE_H, COVERAGE_W, GRID_LAT, GRID_LON, LONDON_AREAS, LONDON_H, LONDON_W, OFFICES, REGION_ANCHOR, REGION_COUNTS } from "../lib/uk-coverage";
-import { aboutCompanyImage, aboutDetailImage, constructionImage, eventsImage, heroImage, logoLight, retailImage } from "../lib/images";
+import { aboutCompanyImage, aboutDetailImage, constructionImage, eventsImage, heroImage, orbitSymbol, retailImage } from "../lib/images";
 
 /** Confirmed founding year. Elapsed years are always derived from this value. */
 export const FOUNDED_YEAR = 2003;
@@ -623,7 +623,7 @@ export function YearsIntro() {
         <div className="lc-veil" aria-hidden="true" />
         <div className="lc-years">
           <div className="lc-head">
-            <img className="yi-logo" src={logoLight.url} alt="ESSL, European Security Services" />
+            <img className="yi-logo" src={orbitSymbol.url} alt="ESSL, European Security Services" />
             <p className="legacy-est">
               <span className="legacy-est-line" /> Established {FOUNDED_YEAR}
             </p>

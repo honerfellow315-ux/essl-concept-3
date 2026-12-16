@@ -11,9 +11,14 @@ export const retailImage = img("service-retail.jpg");
 export const doorsImage = img("service-door-supervision.jpg");
 export const patrolImage = img("service-mobile-patrol.jpg");
 
-export const orbitSymbol = img("essl-orbit-symbol.png");
-export const logoLight = img("essl-logo-light.png");
-export const logoColour = img("essl-logo-colour.png");
+// Official ESSL brand assets (client-approved originals) live in /public/images/brand
+const brand = (file: string) => ({ url: `/images/brand/${file}` });
+export const orbitSymbol = brand("essl-emblem.png"); // emblem only, transparent
+export const logoColour = brand("essl-logo-colour.png"); // horizontal lockup, for light backgrounds
+export const logoRegistered = brand("essl-logo-registered.png"); // horizontal lockup with (R) mark
+export const logoWhite = brand("essl-logo-white.png"); // one-colour white, for dark backgrounds
+export const logoBlack = brand("essl-logo-black.png"); // one-colour black
+export const anniversaryEmblem = brand("essl-24-years-emblem.png"); // 24 Years emblem (used in the next step)
 export const mannedGuardingImage = img("service-manned-guarding.jpg");
 export const residentialImage = img("industry-residential.jpg");
 export const aboutCompanyImage = img("about-company.jpg");
