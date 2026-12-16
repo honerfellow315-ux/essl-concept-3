@@ -24,7 +24,9 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
+
+import { SiteLayout } from "../components/site-layout";
 
 import { LegacyExperience } from "../components/legacy-experience";
 
@@ -96,18 +98,10 @@ const mapLinks = [
   "M284 242 C300 300 330 350 352 392",
 ];
 
-const navigation = [
-  { label: "Home", href: "#home", id: "home" },
-  { label: "About", href: "#about", id: "about" },
-  { label: "Services", href: "#services", id: "services" },
-  { label: "People", href: "#people", id: "people" },
-  { label: "Innovation", href: "#technology", id: "technology" },
-  { label: "Contact Us", href: "#contact", id: "contact" },
-];
-
 const services = [
   {
     id: "01",
+    slug: "manned-guarding",
     title: "Manned Guarding",
     description:
       "Trained security officers providing protection for your premises. Ideal for commercial and residential needs.",
@@ -118,6 +112,7 @@ const services = [
   },
   {
     id: "02",
+    slug: "construction-security",
     title: "Construction Sites & Buildings",
     description: "Protecting valuable equipment, materials, and people across active sites.",
     image: constructionImage.url,
@@ -127,6 +122,7 @@ const services = [
   },
   {
     id: "03",
+    slug: "event-security",
     title: "Event Security",
     description: "Ensuring safety and control for events of all sizes.",
     image: eventsImage.url,
@@ -136,6 +132,7 @@ const services = [
   },
   {
     id: "04",
+    slug: "door-supervisor",
     title: "Door Supervisor",
     description:
       "Professional door supervisors ensuring safety, access control, and a welcoming environment for your venue.",
@@ -146,6 +143,7 @@ const services = [
   },
   {
     id: "05",
+    slug: "facilities-maintenance",
     title: "Facilities Maintenance",
     description: "Reactive and planned maintenance services from certified professionals.",
     image: facilitiesImage.url,
@@ -155,6 +153,7 @@ const services = [
   },
   {
     id: "06",
+    slug: "retail-security",
     title: "Retail Security",
     description: "At ESSL, we understand the fast-paced, high-risk nature of the retail sector.",
     image: retailImage.url,
@@ -164,6 +163,7 @@ const services = [
   },
   {
     id: "07",
+    slug: "mobile-patrols",
     title: "Mobile Patrols",
     description: "Consistent patrols—both scheduled and random—ensuring full incident reporting.",
     image: patrolImage.url,
@@ -333,109 +333,8 @@ function CountUp({ to, delay = 0 }: { to: number; delay?: number }) {
 }
 
 function HomePage() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
-        });
-      },
-      { rootMargin: "-30% 0px -60% 0px" },
-    );
-    navigation.forEach(({ id }) => {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    });
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="site-shell">
-        <div className="topline">
-          <div className="shell topline-inner">
-            <p>
-              European Security Services <span aria-hidden="true">|</span> Professional protection
-              across the UK
-            </p>
-            <a href="tel:03333050012">
-              <span className="status-dot" /> 24/7 operational support
-            </a>
-          </div>
-        </div>
-
-        <header className="site-nav">
-          <div className="shell nav-inner">
-            <a
-              className="brand-lockup"
-              href="#home"
-              aria-label="ESSL home"
-              onClick={() => setActiveSection("home")}
-            >
-              <img src={orbitSymbol.url} alt="" width="44" height="32" />
-              <span className="brand-word">
-                ESSL<span className="brand-period">.</span>
-              </span>
-            </a>
-            <nav className="desktop-nav" aria-label="Main navigation">
-              {navigation.map((item) => (
-                <a
-                  key={item.id}
-                  className={activeSection === item.id ? "nav-link is-active" : "nav-link"}
-                  href={item.href}
-                  onClick={() => setActiveSection(item.id)}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-            <div className="nav-actions">
-              <a className="staff-link" href="#contact">
-                Register as Staff <ArrowUpRight size={13} />
-              </a>
-              <a className="button button-nav" href="#contact">
-                Request a Quote <ArrowUpRight size={14} />
-              </a>
-            </div>
-            <button
-              className="menu-toggle"
-              type="button"
-              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-              aria-controls="mobile-menu"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              {menuOpen ? <X size={21} /> : <Menu size={21} />}
-            </button>
-          </div>
-          <nav
-            id="mobile-menu"
-            className={menuOpen ? "mobile-nav is-open" : "mobile-nav"}
-            aria-label="Mobile navigation"
-          >
-            {navigation.map((item) => (
-              <a
-                key={item.id}
-                href={item.href}
-                onClick={() => {
-                  setActiveSection(item.id);
-                  setMenuOpen(false);
-                }}
-              >
-                {item.label}
-                <ArrowUpRight size={15} />
-              </a>
-            ))}
-            <a className="mobile-quote" href="#contact" onClick={() => setMenuOpen(false)}>
-              Request a Quote <ArrowUpRight size={15} />
-            </a>
-          </nav>
-        </header>
-
-        <main>
+    <SiteLayout>
           <div className="hero-legacy">
           <div className="hero-pin">
           <section className="hero-section" id="home" aria-labelledby="hero-title">
@@ -475,12 +374,12 @@ function HomePage() {
                   Kingdom.
                 </p>
                 <div className="hero-actions">
-                  <a className="button button-primary" href="#services">
+                  <Link className="button button-primary" to="/services">
                     Explore our services <ArrowDownRight size={16} />
-                  </a>
-                  <a className="button button-glass" href="#contact">
+                  </Link>
+                  <Link className="button button-glass" to="/contact-us">
                     Request a free quote <ArrowUpRight size={15} />
-                  </a>
+                  </Link>
                 </div>
                 <div className="hero-proof">
                   <span>
@@ -626,9 +525,9 @@ function HomePage() {
                   </div>
                 </div>
                 <div className="about-bottom">
-                  <a className="text-link" href="#people">
+                  <Link className="text-link" to="/people">
                     More about ESSL <ArrowUpRight size={16} />
-                  </a>
+                  </Link>
                   <a className="call-card" href="tel:03333050977">
                     <span>
                       <Phone size={15} /> Call directly 24/7
@@ -656,9 +555,9 @@ function HomePage() {
                     From dedicated security personnel to specialist support services, ESSL delivers
                     solutions tailored to the needs of modern businesses and properties.
                   </p>
-                  <a className="text-link text-link-light" href="#contact">
+                  <Link className="text-link text-link-light" to="/contact-us">
                     Talk to our team <ArrowUpRight size={15} />
-                  </a>
+                  </Link>
                 </div>
               </div>
               <div className="services-grid">
@@ -689,9 +588,9 @@ function HomePage() {
                       <div className="service-card-copy">
                         <h3>{service.title}</h3>
                         <p>{service.description}</p>
-                        <a href="#contact" aria-label={`Learn more about ${service.title}`}>
+                        <Link to="/$slug" params={{ slug: service.slug }} aria-label={`Learn more about ${service.title}`}>
                           Learn more <ArrowUpRight size={14} />
-                        </a>
+                        </Link>
                       </div>
                     </Reveal>
                   );
@@ -699,9 +598,9 @@ function HomePage() {
               </div>
               <div className="service-footnote">
                 <span className="orbit-dash" /> Bespoke support, shaped around your environment{" "}
-                <a href="#contact">
+                <Link to="/contact-us">
                   Start a conversation <ArrowRight size={14} />
-                </a>
+                </Link>
               </div>
             </div>
           </section>
@@ -803,9 +702,9 @@ function HomePage() {
                     );
                   })}
                 </div>
-                <a className="text-link text-link-light" href="#contact">
+                <Link className="text-link text-link-light" to="/contact-us">
                   Ask about the client app <ArrowUpRight size={15} />
-                </a>
+                </Link>
               </div>
               <div
                 className="device-stage"
@@ -984,9 +883,9 @@ function HomePage() {
                     Two approaches, one important decision. Explore the considerations that can help
                     shape a security plan around your site.
                   </p>
-                  <a className="text-link" href="#contact">
+                  <Link className="text-link" to="/contact-us">
                     Read more <ArrowUpRight size={15} />
-                  </a>
+                  </Link>
                 </div>
                 <span className="insight-index">01</span>
               </article>
@@ -1044,6 +943,11 @@ function HomePage() {
                 <span className="coverage-note">
                   <span className="live-dot" /> Locations named in the company brief
                 </span>
+                <p>
+                  <Link className="text-link" to="/coverage">
+                    Explore all coverage areas <ArrowUpRight size={14} />
+                  </Link>
+                </p>
               </div>
               <div
                 className="coverage-map"
@@ -1271,97 +1175,6 @@ function HomePage() {
               </div>
             </div>
           </section>
-        </main>
-
-        <footer className="site-footer">
-          <div className="threat-strip">
-            <div className="shell threat-inner">
-              <span className="threat-icon">
-                <BadgeCheck size={14} />
-              </span>
-              <span>CURRENT UK THREAT LEVEL</span>
-              <strong>SEVERE</strong>
-              <i /> <small>As supplied in the company brief</small>
-            </div>
-          </div>
-          <div className="shell footer-main">
-            <div className="footer-brand">
-              <a href="#home" className="footer-lockup">
-                <img
-                  src={orbitSymbol.url}
-                  alt="ESSL orbit emblem"
-                  width="74"
-                  height="52"
-                  loading="lazy"
-                />
-                <strong>
-                  ESSL<span>.</span>
-                </strong>
-              </a>
-              <p>
-                European Security Services (London) Limited. Professional protection shaped around
-                people, places and purpose.
-              </p>
-              <div className="footer-apps">
-                <span>Official Staff App</span>
-                <span>Official Client App</span>
-              </div>
-            </div>
-            <div className="footer-column">
-              <span className="footer-label">Explore</span>
-              <a href="#about">About ESSL</a>
-              <a href="#services">Our services</a>
-              <a href="#people">The ESSL difference</a>
-              <a href="#technology">Digital innovation</a>
-              <a href="#faq">Questions, answered</a>
-            </div>
-            <div className="footer-column">
-              <span className="footer-label">Services</span>
-              {services.slice(0, 5).map((service) => (
-                <a key={service.id} href="#services">
-                  {service.title}
-                </a>
-              ))}
-            </div>
-            <div className="footer-column footer-contact">
-              <span className="footer-label">Contact & offices</span>
-              <a href="tel:03333050012">0333 305 0012</a>
-              <a href="mailto:info@esslondon.co.uk">info@esslondon.co.uk</a>
-              <p>
-                <strong>Head Office</strong>240 York Road, Leeds,
-                <br />
-                England LS9 9BP
-              </p>
-              <p>
-                <strong>Operational Office</strong>2A Rostrevor Road, Fulham,
-                <br />
-                London, SW6 5AD
-              </p>
-            </div>
-          </div>
-          <div className="footer-logo-band">
-            <div className="shell footer-logo-inner">
-              <span>EUROPEAN SECURITY SERVICES (LONDON) LIMITED</span>
-              <img src={logoLight.url} alt="ESSL logo" width="116" height="78" loading="lazy" />
-              <span>
-                COMPANY REG. 04817379 <i>·</i> VAT 815 4532 40
-              </span>
-            </div>
-          </div>
-          <div className="shell footer-bottom">
-            <span>© {new Date().getFullYear()} European Security Services.</span>
-            <div className="social-labels">
-              <span>Facebook</span>
-              <span>Twitter</span>
-              <span>Instagram</span>
-              <span>LinkedIn</span>
-            </div>
-            <a href="#home">
-              Back to top <ArrowUpRight size={13} />
-            </a>
-          </div>
-        </footer>
-      </div>
-    </MotionConfig>
+    </SiteLayout>
   );
 }
