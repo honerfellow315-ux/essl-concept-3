@@ -6,7 +6,7 @@ import { ArrowUpRight, BadgeCheck, ChevronDown, Menu, X } from "lucide-react";
 import { orbitSymbol, logoRegistered } from "../lib/images";
 import { COMPANY, MAIN_NAV, SERVICES } from "../lib/site-data";
 
-/** Shared chrome (top line, header, footer) for every page. */
+/** Shared chrome (header, footer) for every page. */
 export function SiteLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
@@ -20,26 +20,30 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="site-shell">
-        <div className="topline">
-          <div className="shell topline-inner">
-            <p>
-              European Security Services <span aria-hidden="true">|</span> Professional protection
-              across the UK
-            </p>
-            <a href={COMPANY.phoneHref}>
-              <span className="status-dot" /> 24/7 operational support
-            </a>
-          </div>
-        </div>
-
         <header className="site-nav">
-          <div className="shell nav-inner">
-            <Link className="brand-lockup" to="/" aria-label="ESSL home">
-              <img src={orbitSymbol.url} alt="" width="44" height="32" />
-              <span className="brand-word">
-                ESSL<span className="brand-period">.</span>
-              </span>
-            </Link>
+          <div className="shell">
+            <div className="nav-inner">
+              <div className="nav-glass" aria-hidden="true">
+                {Array.from({ length: 8 }, (_, i) => (
+                  <span className="bubble" key={i} />
+                ))}
+              </div>
+              <span className="droplet" aria-hidden="true" />
+              <span className="droplet" aria-hidden="true" />
+              <span className="droplet" aria-hidden="true" />
+              <Link className="brand-lockup" to="/" aria-label="ESSL home">
+                <span className="brand-top">
+                  <img src={orbitSymbol.url} alt="" width="900" height="424" />
+                  <span className="brand-word">
+                    ESSL<span className="brand-period">.</span>
+                  </span>
+                </span>
+                <span className="brand-full">
+                  European Security Services
+                  <br />
+                  (London) Limited
+                </span>
+              </Link>
             <nav className="desktop-nav" aria-label="Main navigation">
               {MAIN_NAV.map((item) =>
                 "children" in item ? (
@@ -70,11 +74,21 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               )}
             </nav>
             <div className="nav-actions">
-              <a className="staff-link" href={COMPANY.staffRegisterUrl} target="_blank" rel="noreferrer">
-                Register as Staff <ArrowUpRight size={13} />
-              </a>
-              <Link className="button button-nav" to="/contact-us">
-                Request a Quote <ArrowUpRight size={14} />
+              <div className="nav-meta">
+                <a className="support-link" href={COMPANY.phoneHref}>
+                  <span className="status-dot" /> 24/7 support
+                </a>
+                <a className="staff-link" href={COMPANY.staffRegisterUrl} target="_blank" rel="noreferrer">
+                  Register as Staff <ArrowUpRight size={12} />
+                </a>
+              </div>
+              <Link className="nav-cta" to="/contact-us">
+                <span className="nav-cta-face">
+                  Request a Quote
+                  <span className="nav-cta-orb">
+                    <ArrowUpRight size={15} />
+                  </span>
+                </span>
               </Link>
             </div>
             <button
@@ -87,6 +101,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             >
               {menuOpen ? <X size={21} /> : <Menu size={21} />}
             </button>
+            </div>
           </div>
           <nav
             id="mobile-menu"
@@ -99,6 +114,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 <ArrowUpRight size={15} />
               </Link>
             ))}
+            <a href={COMPANY.phoneHref}>
+              24/7 operational support
+              <ArrowUpRight size={15} />
+            </a>
             <a href={COMPANY.staffRegisterUrl} target="_blank" rel="noreferrer">
               Register as Staff
               <ArrowUpRight size={15} />
