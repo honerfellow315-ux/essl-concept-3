@@ -284,6 +284,13 @@ export const SERVICES: ServiceItem[] = [
     migrated: true,
     featured: true,
   },
+];
+
+/**
+ * Not shown on the site for now (live esslondon.com pages for these return 404).
+ * To bring one back: move it into SERVICES above and add its text.
+ */
+export const HIDDEN_SERVICES: ServiceItem[] = [
   {
     slug: "key-holding-alarm-response",
     title: "Key Holding & Alarm Response",
@@ -345,20 +352,74 @@ export type NewsArticle = {
   title: string;
   date: string;
   excerpt: string;
-  body: string[];
+  /** flat list of blocks: h = sub-heading, p = paragraph, ul = bullet list (term is the bold lead-in) */
+  blocks: ArticleBlock[];
   image: string;
   migrated: boolean;
 };
 
+export type ArticleBlock =
+  | { type: "h"; text: string }
+  | { type: "p"; text: string }
+  | { type: "ul"; items: { term?: string; text: string }[] };
+
 export const NEWS: NewsArticle[] = [
   {
     slug: "choosing-the-right-security-approach-mobile-patrols-vs-static-approach",
-    title: "Choosing the right security approach: Mobile Patrols vs Static Approach",
+    title: "Choosing the Right Security Approach: Mobile Patrols vs. Static Security",
     date: "2025-08-18",
     excerpt: "How to decide between mobile patrols and a static guarding presence for your site.",
-    body: ["The full article text is migrated from the WordPress site during the content phase."],
+    blocks: [
+      { type: "h", text: "Why This Choice Matters" },
+      { type: "p", text: "When it comes to securing your property or business, two proven approaches are front and centre: mobile patrols and static security. Each has clear strengths. The right answer depends on your risks, layout, operating hours, and budget—often a blend of both delivers the best coverage." },
+      { type: "h", text: "Mobile Patrols: Dynamic Security on the Move" },
+      { type: "h", text: "Pros" },
+      { type: "ul", items: [
+        { term: "Flexibility & Coverage", text: "Rapidly sweep large sites, perimeters, car parks, and multiple entry points." },
+        { term: "Deterrence Through Unpredictability", text: "Irregular routes/timings make it hard for offenders to plan." },
+        { term: "Swift Response", text: "Mobile units can reach emerging incidents quickly and liaise with emergency services." },
+      ] },
+      { type: "h", text: "Cons" },
+      { type: "ul", items: [
+        { term: "Limited On-the-Spot Presence", text: "A patrol might not be at the exact location when something happens." },
+        { term: "Operational Costs", text: "Vehicles, fuel, and maintenance add to the overall spend." },
+      ] },
+      { type: "h", text: "Static Security: Unwavering Vigilance" },
+      { type: "h", text: "Pros" },
+      { type: "ul", items: [
+        { term: "Consistent Presence", text: "Continuous oversight at high-traffic or high-value posts." },
+        { term: "Immediate Deterrence", text: "A visible, trained guard discourages hostile intent." },
+        { term: "Post-Specific Expertise", text: "Role-tailored training for receptions, loading bays, control rooms, or checkpoints." },
+      ] },
+      { type: "h", text: "Cons" },
+      { type: "ul", items: [
+        { term: "Limited Mobility", text: "Incidents outside the post’s zone may see slower initial response." },
+        { term: "Predictability", text: "Fixed positions and routines can be observed and tested by criminals." },
+      ] },
+      { type: "h", text: "Striking the Right Balance" },
+      { type: "p", text: "Consider these factors to decide—or to design a smart hybrid:" },
+      { type: "h", text: "Property Size & Layout" },
+      { type: "ul", items: [
+        { text: "Large, complex sites with multiple entrances → Mobile patrols excel." },
+        { text: "Smaller sites or single vulnerable points → Static security shines." },
+      ] },
+      { type: "h", text: "Risk Nature" },
+      { type: "ul", items: [
+        { text: "Persistent/high-impact threats (e.g., critical assets, cash handling) → Lean static." },
+        { text: "Intermittent or dispersed risks → Lean mobile." },
+      ] },
+      { type: "h", text: "Operating Hours" },
+      { type: "ul", items: [
+        { text: "Out-of-hours (nights/weekends) → Mobile patrols for lock/unlock, welfare checks, alarm response." },
+        { text: "Peak hours → Static guards for access control and customer service." },
+      ] },
+      { type: "h", text: "Budget & ROI" },
+      { type: "p", text: "Balance total cost of ownership with incident history, insurance requirements, and downtime risk." },
+      { type: "h", text: "Technology Integration" },
+      { type: "p", text: "CCTV, alarms, access control, and remote monitoring amplify both models—use alerts to trigger targeted patrols." },
+    ],
     image: patrolImage.url,
-    migrated: false,
+    migrated: true,
   },
 ];
 export const articleBySlug = (slug: string) => NEWS.find((n) => n.slug === slug);

@@ -5482,3 +5482,19 @@ header[id] {
   border-radius: 16px;
   margin-bottom: 18px;
 }
+
+/* article blocks + impact promise (step 3 content import) */
+.article-h {
+  margin: 34px 0 10px;
+  font-size: 1.35rem;
+}
+.article-list {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+}
+.article-list li + li {
+  margin-top: 8px;
+}
+.impact-promise {
+  margin-top: 22px;
+}

@@ -169,9 +169,22 @@ function ArticlePage({ slug }: { slug: string }) {
       <section className="section page-section">
         <div className="shell prose">
           {SHOW_DRAFT_NOTES && !a.migrated && <span className="draft-note">Article text being migrated from esslondon.com</span>}
-          {a.body.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
+          {a.blocks.map((b, i) =>
+            b.type === "h" ? (
+              <h2 key={i} className="article-h">{b.text}</h2>
+            ) : b.type === "p" ? (
+              <p key={i}>{b.text}</p>
+            ) : (
+              <ul key={i} className="article-list">
+                {b.items.map((it) => (
+                  <li key={it.text}>
+                    {it.term && <strong>{it.term}: </strong>}
+                    {it.text}
+                  </li>
+                ))}
+              </ul>
+            ),
+          )}
           <Link className="text-link" to="/news">
             Back to all news <ArrowUpRight size={14} />
           </Link>
