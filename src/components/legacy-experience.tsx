@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AnimatePresence,
   motion,
@@ -349,56 +349,92 @@ function UK_GRID(w: number, h: number) {
 /* Years act                                                           */
 /* ------------------------------------------------------------------ */
 
-function StopCards({ stop, year, isLast, onCta }: { stop: number; year: number; isLast: boolean; onCta?: () => void }) {
+function Liquid({ intro, children }: { intro: boolean; children: ReactNode }) {
+  return intro ? <div className="lc-liquid">{children}</div> : <>{children}</>;
+}
+
+function StopCards({
+  stop,
+  year,
+  isLast,
+  onCta,
+  intro = false,
+}: {
+  stop: number;
+  year: number;
+  isLast: boolean;
+  onCta?: () => void;
+  intro?: boolean;
+}) {
   const elapsed = year - FOUNDED_YEAR;
   const milestone = MILESTONES[year];
   const fact = FACTS[stop % FACTS.length] ?? FACTS[0]!;
   const photo = PHOTOS[stop % PHOTOS.length] ?? heroImage;
+  // In the opening animation the cards are "liquid" shapes: the visuals live on an inner wrapper so the
+  // wrapper can morph and float without fighting the entrance animation on the card itself.
   return (
     <motion.div
       className="lc-cards"
       initial="hidden"
       animate="show"
       exit="gone"
-      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06 } }, gone: {} }}
+      variants={{
+        hidden: {},
+        show: { transition: { staggerChildren: intro ? 0.12 : 0.06, delayChildren: intro && stop === 0 ? 1.5 : 0.05 } },
+        gone: {},
+      }}
     >
-      <motion.article className="lc-card lc-card-years" variants={CARD}>
-        <span className="lc-card-tag">{elapsed === 0 ? "Day one" : "Years of protection"}</span>
-        <strong>{elapsed === 0 ? "Est." : elapsed}</strong>
-        <span className="lc-card-sub">{elapsed === 0 ? String(FOUNDED_YEAR) : `since ${FOUNDED_YEAR}`}</span>
+      <motion.article className="lc-card lc-card-years" variants={intro ? LIQUID_CARD : CARD}>
+        <Liquid intro={intro}>
+          <span className="lc-card-tag">{elapsed === 0 ? "Day one" : "Years of protection"}</span>
+          <strong>{elapsed === 0 ? "Est." : elapsed}</strong>
+          <span className="lc-card-sub">{elapsed === 0 ? String(FOUNDED_YEAR) : `since ${FOUNDED_YEAR}`}</span>
+        </Liquid>
       </motion.article>
 
-      <motion.article className="lc-card lc-card-photo" variants={CARD}>
-        <img src={photo.url} alt="" width="320" height="200" loading="lazy" decoding="async" />
-        <span className="lc-card-chip">{year}</span>
-      </motion.article>
+      {!intro && (
+        <motion.article className="lc-card lc-card-photo" variants={CARD}>
+          <img src={photo.url} alt="" width="320" height="200" loading="lazy" decoding="async" />
+          <span className="lc-card-chip">{year}</span>
+        </motion.article>
+      )}
 
       {isLast ? (
-        <motion.article className="lc-card lc-card-cta" variants={CARD}>
-          <p>Professional security shaped by experience, standards and commitment.</p>
-          <a
-            className="button button-primary"
-            href="#about"
-            onClick={(e) => {
-              if (onCta) {
-                e.preventDefault();
-                onCta();
-              }
-            }}
-          >
-            Discover the ESSL Difference <ArrowUpRight size={15} />
-          </a>
+        <motion.article className="lc-card lc-card-cta" variants={intro ? LIQUID_CARD : CARD}>
+          <Liquid intro={intro}>
+            <p>Professional security shaped by experience, standards and commitment.</p>
+            <a
+              className="button button-primary"
+              href="#about"
+              onClick={(e) => {
+                if (onCta) {
+                  e.preventDefault();
+                  onCta();
+                }
+              }}
+            >
+              Discover the ESSL Difference <ArrowUpRight size={15} />
+            </a>
+          </Liquid>
         </motion.article>
       ) : (
-        <motion.article className="lc-card lc-card-fact" variants={CARD}>
-          <span className="lc-card-tag">{milestone ? "Milestone" : "ESSL"}</span>
-          <h3>{milestone ? milestone.title : fact.title}</h3>
-          <p>{milestone ? milestone.text : fact.text}</p>
+        <motion.article className="lc-card lc-card-fact" variants={intro ? LIQUID_CARD : CARD}>
+          <Liquid intro={intro}>
+            <span className="lc-card-tag">{milestone ? "Milestone" : "ESSL"}</span>
+            <h3>{milestone ? milestone.title : fact.title}</h3>
+            <p>{milestone ? milestone.text : fact.text}</p>
+          </Liquid>
         </motion.article>
       )}
     </motion.div>
   );
 }
+
+const LIQUID_CARD = {
+  hidden: { opacity: 0, x: 90, scale: 0.55, rotate: 4 },
+  show: { opacity: 1, x: 0, scale: 1, rotate: 0, transition: { type: "spring" as const, stiffness: 130, damping: 15, mass: 0.9 } },
+  gone: { opacity: 0, x: 60, scale: 0.85, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] as const } },
+};
 
 const CARD = {
   hidden: { opacity: 0, y: 34, scale: 0.9 },
@@ -529,20 +565,27 @@ export function LegacyExperience() {
 /* home page. No scrolling involved.                                   */
 /* ------------------------------------------------------------------ */
 
-const INTRO_LEAD_MS = 500; // pause on the founding year before the years start to run
-const INTRO_RUN_MS = 6000; // 2003 to the final year (the whole run stays under 7 seconds)
-const INTRO_HOLD_MS = 800; // rest on the final year before the screen opens
+const INTRO_LEAD_MS = 1600; // show time: logo, headline and cards build in on the founding year before the years run
+const INTRO_RUN_MS = 7000; // 2003 to the final year
+const INTRO_HOLD_MS = 1100; // rest on the final year before the screen opens
 const INTRO_OPEN_S = 1.25; // length of the opening zoom
 
 /** Each era gets its own background photograph. An era runs from its start year up to the next start year. */
 const ERA_STARTS = [2003, 2005, 2010, 2015, 2020, 2025];
 const ERA_PHOTOS = [heroImage, aboutCompanyImage, constructionImage, eventsImage, retailImage, aboutDetailImage];
+// the travelling photo card shows a different picture from the background of the same era
+const CARD_PHOTOS = [...ERA_PHOTOS.slice(3), ...ERA_PHOTOS.slice(0, 3)];
+const HEADLINE = [
+  ["A", "Legacy", "of", "Protection."],
+  ["Built", "on", "Experience."],
+];
 
 export function YearsIntro() {
   const reduce = useReducedMotion();
   const [finalYear, setFinalYear] = useState(() => displayYear());
   const [year, setYear] = useState(FOUNDED_YEAR);
   const [phase, setPhase] = useState<"play" | "open" | "gone">("play");
+  const photoRef = useRef<HTMLDivElement>(null);
 
   // Players with reduced-motion settings never see the intro.
   useEffect(() => {
@@ -573,6 +616,9 @@ export function YearsIntro() {
       const t = Math.min(1, Math.max(0, (now - startAt - INTRO_LEAD_MS) / INTRO_RUN_MS));
       const y = FOUNDED_YEAR + Math.min(end - FOUNDED_YEAR, Math.floor(Math.pow(t, 1 / YEAR_CURVE) * (end - FOUNDED_YEAR + 1)));
       setYear(y);
+      // the photo card glides from the top right corner to the bottom left corner over the whole run
+      const eased = t * 0.6 + t * t * (3 - 2 * t) * 0.4;
+      photoRef.current?.style.setProperty("--p", eased.toFixed(4));
       if (t < 1) raf = requestAnimationFrame(tick);
       else hold = window.setTimeout(() => setPhase((p) => (p === "play" ? "open" : p)), INTRO_HOLD_MS);
     };
@@ -621,6 +667,12 @@ export function YearsIntro() {
           ))}
         </div>
         <div className="lc-veil" aria-hidden="true" />
+        <div className="yi-aurora" aria-hidden="true">
+          <i />
+          <i />
+        </div>
+        <div className="yi-vignette" aria-hidden="true" />
+        <div className="yi-sweep" aria-hidden="true" />
         <div className="lc-years">
           <div className="lc-head">
             <img className="yi-logo" src={orbitSymbol.url} alt="ESSL, European Security Services" />
@@ -628,17 +680,59 @@ export function YearsIntro() {
               <span className="legacy-est-line" /> Established {FOUNDED_YEAR}
             </p>
             <h2>
-              A Legacy of Protection. <span>Built on Experience.</span>
+              {HEADLINE.map((words, g) => {
+                const words_ = words.map((w, i) => (
+                  <i className="yi-w" key={w + i} style={{ ["--w" as string]: g * 4 + i }}>
+                    {w}
+                  </i>
+                ));
+                return g === 0 ? (
+                  <span className="yi-h-plain" key={g}>
+                    {words_}{" "}
+                  </span>
+                ) : (
+                  <span key={g}>{words_}</span>
+                );
+              })}
             </h2>
           </div>
 
-          <div className="lc-bignum" aria-hidden="true">
+          <span className="yi-ring" key={`ring-${stop}`} aria-hidden="true" />
+
+          <div className="lc-bignum" aria-hidden="true" data-last={isLast ? "true" : undefined}>
             <Odometer value={year} instant={false} />
           </div>
 
           <AnimatePresence mode="wait">
-            <StopCards key={stop} stop={stop} year={year} isLast={isLast} onCta={open} />
+            <StopCards key={stop} stop={stop} year={year} isLast={isLast} onCta={open} intro />
           </AnimatePresence>
+
+          <div className="yi-photo" ref={photoRef} aria-hidden="true">
+            <div className="yi-photo-in">
+              <div className="yi-photo-frame">
+                {CARD_PHOTOS.map((img, i) => (
+                  <img
+                    key={img.url}
+                    src={img.url}
+                    alt=""
+                    className="yi-photo-img"
+                    data-on={i === era ? "true" : undefined}
+                    decoding="async"
+                  />
+                ))}
+                <span className="yi-photo-shade" />
+                <span className="yi-photo-sheen" />
+                <span className="yi-corner yi-c1" />
+                <span className="yi-corner yi-c2" />
+                <span className="yi-corner yi-c3" />
+                <span className="yi-corner yi-c4" />
+                <div className="yi-photo-meta">
+                  <span className="yi-photo-chip">{year}</span>
+                  <span className="yi-photo-cap">ESSL · Since {FOUNDED_YEAR}</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
           <Ruler yearsList={yearsList} idx={idx} />
         </div>
