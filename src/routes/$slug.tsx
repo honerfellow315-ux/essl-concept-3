@@ -84,7 +84,7 @@ function ServicePage({ slug }: { slug: string }) {
               {s.includes.map((i, n) => (
                 <Reveal key={i.title} delay={n * 0.06} className="info-card">
                   <h3>{i.title}</h3>
-                  <p>{i.text}</p>
+                  {i.text && <p>{i.text}</p>}
                 </Reveal>
               ))}
             </div>
