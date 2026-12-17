@@ -1,74 +1,90 @@
 import { useEffect, useRef, useState } from "react";
 
 import { AREAS, REGION_COUNTS } from "../lib/uk-coverage";
-import { CENTRES } from "../lib/uk-terrain";
+import { CENTRES, project } from "../lib/uk-terrain";
+import { PLACES } from "../lib/uk-places";
 import { logoWhite } from "../lib/images";
 import type { Pose, UkScene } from "../lib/uk-scene";
 
 /** Total length of the opening flight, including the final hold. */
-const DURATION = 7;
+const DURATION = 12;
 /** Give up and show the page if the 3D scene has not started by then. */
 const LOAD_LIMIT_MS = 6000;
+/** After this the line is complete and the scene holds before the page opens. */
+const FINALE_AT = 10.4;
 
-/** Camera keyframes: [seconds, pose]. */
-const FLIGHT: [number, Pose][] = [
-  [0, { x: 280, y: 430, zoom: 1.4, tilt: 6, yaw: -24 }],
-  [1.7, { x: 368, y: 662, zoom: 0.36, tilt: 56, yaw: 18 }],
-  [3.2, { x: 320, y: 580, zoom: 0.44, tilt: 54, yaw: 4 }],
-  [4.6, { x: 316, y: 462, zoom: 0.4, tilt: 57, yaw: -18 }],
-  [6.3, { x: 285, y: 432, zoom: 0.98, tilt: 32, yaw: 0 }],
+/** The tour line: it reaches each city at `at` seconds. The camera stays calm and only circles the island. */
+const TOUR: { name: string; at: number }[] = [
+  { name: "London", at: 1.4 },
+  { name: "Bristol", at: 2.2 },
+  { name: "Birmingham", at: 3.0 },
+  { name: "Leicester", at: 3.6 },
+  { name: "Sheffield", at: 4.3 },
+  { name: "Manchester", at: 5.0 },
+  { name: "Liverpool", at: 5.7 },
+  { name: "Glasgow", at: 7.0 },
+  { name: "Edinburgh", at: 7.9 },
+  { name: "Newcastle", at: 8.8 },
+  { name: "Leeds", at: 9.7 },
 ];
 
-/** When each region lights up, following the camera from London northwards. */
-const BEATS: [number, string][] = [
-  [1.1, "Greater London"],
-  [1.8, "South East"],
-  [2.4, "South West"],
-  [2.9, "West Midlands"],
+const placeAt = (name: string) => {
+  const p = PLACES.find((q) => q[0] === name)!;
+  return project(p[1], p[2]);
+};
+
+/** One slow cinematic turn around the whole island, with a gentle push in at the start. */
+function poseAt(t: number): Pose {
+  const u = clamp(t / DURATION);
+  const turn = 0.65 * u + 0.35 * smooth(u);
+  return {
+    x: 285,
+    y: 432,
+    zoom: 0.92 + 0.3 * (1 - smooth(clamp(t / 2.5))),
+    tilt: 34 + 12 * smooth(clamp(t / 3)) - 6 * smooth(clamp((t - 9) / 3)),
+    yaw: 360 * turn,
+  };
+}
+
+/** How far along the line (0..1) it is at time t, given where each city sits along it. */
+function lineAt(t: number, sits: number[]): number {
+  if (t <= 0) return 0;
+  const first = TOUR[0]!;
+  if (t < first.at) return smooth(t / first.at) * (sits[0] ?? 0);
+  for (let i = 1; i < TOUR.length; i++) {
+    const from = TOUR[i - 1]!;
+    const to = TOUR[i]!;
+    if (t <= to.at) {
+      const q = clamp((t - from.at) / (to.at - from.at));
+      return (sits[i - 1] ?? 0) + ((sits[i] ?? 1) - (sits[i - 1] ?? 0)) * smooth(q);
+    }
+  }
+  return 1;
+}
+
+/** When each region lights up, following the tour. */
+const REGIONS: [number, string][] = [
+  [1.0, "Greater London"],
+  [1.7, "South East"],
+  [2.1, "South West"],
+  [2.8, "West Midlands"],
   [3.4, "East Midlands"],
-  [3.9, "North West"],
-  [4.45, "North East"],
-  [5.2, "Scotland"],
+  [4.8, "North West"],
+  [6.6, "Scotland"],
+  [8.4, "North East"],
 ];
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
 
-/** Catmull-Rom through the keyframes, so the camera never stops between them. */
-function poseAt(t: number): Pose {
-  const last = FLIGHT.length - 1;
-  let i = 0;
-  while (i < last - 1 && t >= FLIGHT[i + 1]![0]) i++;
-  const [t1, p1] = FLIGHT[i]!;
-  const [t2, p2] = FLIGHT[i + 1]!;
-  const p0 = FLIGHT[Math.max(0, i - 1)]![1];
-  const p3 = FLIGHT[Math.min(last, i + 2)]![1];
-  let u = clamp((t - t1) / (t2 - t1));
-  if (i === 0) u = u * u * (2 - u); // ease away from the opening frame
-  if (i === last - 1) u = u + u * u - u * u * u; // settle into the final frame
-  const mix = (k: keyof Pose) => {
-    const m1 = i === 0 ? 0 : (p2[k] - p0[k]) / 2;
-    const m2 = i === last - 1 ? 0 : (p3[k] - p1[k]) / 2;
-    const u2 = u * u;
-    const u3 = u2 * u;
-    return (
-      (2 * u3 - 3 * u2 + 1) * p1[k] +
-      (u3 - 2 * u2 + u) * m1 +
-      (-2 * u3 + 3 * u2) * p2[k] +
-      (u3 - u2) * m2
-    );
-  };
-  return { x: mix("x"), y: mix("y"), zoom: mix("zoom"), tilt: mix("tilt"), yaw: mix("yaw") };
-}
-
 /** Seconds at which an area starts to light: regions in order, areas inside a region rippling outwards. */
 const LIGHT_AT: Record<string, number> = (() => {
   const out: Record<string, number> = {};
-  for (const [at, region] of BEATS) {
+  for (const [at, region] of REGIONS) {
     Object.keys(AREAS)
       .filter((c) => AREAS[c]!.r === region)
       .sort((a, b) => CENTRES[b]![1] - CENTRES[a]![1])
-      .forEach((c, i, all) => (out[c] = at + (i / all.length) * 0.45));
+      .forEach((c, i, all) => (out[c] = at + (i / all.length) * 0.8));
   }
   return out;
 })();
@@ -80,6 +96,7 @@ export function CoverageIntro({ onLeave, onDone }: { onLeave: () => void; onDone
   const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const barRef = useRef<HTMLSpanElement>(null);
   const skipRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [beat, setBeat] = useState(-1);
@@ -113,7 +130,14 @@ export function CoverageIntro({ onLeave, onDone }: { onLeave: () => void; onDone
       setLeaving(true);
       root.style.overflow = previous;
       callbacks.current.onLeave(); // the page map starts building behind the fade
-      exit = window.setTimeout(() => callbacks.current.onDone(), 800);
+      // the map swells towards the viewer and dissolves, so the page seems to open out of it
+      const el = rootRef.current;
+      if (el) {
+        el.style.transition = "opacity 1.2s ease 0.1s, transform 1.4s cubic-bezier(0.6, 0, 0.2, 1), filter 1.2s ease";
+        el.style.transform = "scale(1.3)";
+        el.style.filter = "blur(6px)";
+      }
+      exit = window.setTimeout(() => callbacks.current.onDone(), 1400);
     };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && finish();
     window.addEventListener("keydown", onKey);
@@ -129,6 +153,7 @@ export function CoverageIntro({ onLeave, onDone }: { onLeave: () => void; onDone
         if (dead || ended || !canvasRef.current) return;
         scene = createUkScene(canvasRef.current);
         window.clearTimeout(watchdog);
+        const sits = scene.buildTour(TOUR.map((stop) => placeAt(stop.name)));
         setCities(CITIES);
         setReady(true);
         let start = 0;
@@ -144,20 +169,16 @@ export function CoverageIntro({ onLeave, onDone }: { onLeave: () => void; onDone
           const t = Math.min(DURATION, elapsed);
           scene!.setPose(poseAt(t));
           scene!.setAreas((c) =>
-            LIGHT_AT[c] === undefined ? 0 : smooth(clamp((t - LIGHT_AT[c]!) / 0.45)),
+            LIGHT_AT[c] === undefined ? 0 : smooth(clamp((t - LIGHT_AT[c]!) / 0.6)),
           );
-          scene!.render(t, smooth(clamp((t - 1.6) / 3)), 0.15 + 0.85 * smooth(clamp(t / 1.6)));
-          CITIES.forEach((c, i) => {
-            const el = labelRefs.current[i];
-            if (!el) return;
-            const p = scene!.cityOnScreen(i);
-            // only the two offices are named during the flight, so labels never pile up
-            const on = c.office && t > (c.name === "London" ? 1.2 : 3.8);
-            el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
-            el.style.opacity = on && p.visible ? "1" : "0";
-          });
+          scene!.render(t, 0, 0.15 + 0.85 * smooth(clamp(t / 1.8)), lineAt(t, sits));
+          // a name appears as the line reaches its city and stays
+          scene!.placeLabels(labelRefs.current, (c) =>
+            TOUR.some((stop) => stop.name === c.name && t >= stop.at - 0.1),
+          );
           if (barRef.current) barRef.current.style.transform = `scaleX(${t / DURATION})`;
-          const b = BEATS.filter(([at]) => t >= at).length - 1;
+          const b =
+            t >= FINALE_AT ? TOUR.length : TOUR.filter((stop) => t >= stop.at - 0.3).length - 1;
           if (b !== shownBeat) setBeat((shownBeat = b));
           const n = Object.values(LIGHT_AT).filter((at) => t >= at).length;
           if (n !== shownCount) setCount((shownCount = n));
@@ -181,11 +202,12 @@ export function CoverageIntro({ onLeave, onDone }: { onLeave: () => void; onDone
     };
   }, []);
 
-  const finale = beat >= BEATS.length - 1;
+  const finale = beat >= TOUR.length;
 
   return (
     <div
       className="ci"
+      ref={rootRef}
       data-ready={ready || undefined}
       data-leaving={leaving || undefined}
       role="dialog"
@@ -215,7 +237,7 @@ export function CoverageIntro({ onLeave, onDone }: { onLeave: () => void; onDone
       </button>
       <div className="ci-caption" aria-hidden="true">
         <p className="ci-title" key={finale ? "finale" : beat}>
-          {finale ? "From London to Leeds. Across the UK." : (BEATS[beat]?.[1] ?? "ESSL coverage")}
+          {finale ? "From London to Leeds. Across the UK." : (TOUR[beat]?.name ?? "ESSL coverage")}
         </p>
         <p className="ci-count">
           <b>{count}</b> of {TOTAL} postcode areas

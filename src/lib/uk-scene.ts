@@ -5,6 +5,7 @@
 import * as THREE from "three";
 
 import { AREAS, COVERAGE_H as H, COVERAGE_W as W, OFFICES } from "./uk-coverage";
+import { PLACES, ROADS } from "./uk-places";
 import {
   AREA_CODES,
   BASE_HEIGHT,
@@ -15,7 +16,7 @@ import {
   type Point,
 } from "./uk-terrain";
 
-export const CITIES: { name: string; at: Point; office?: boolean }[] = [
+export const CITIES: { name: string; at: Point; office?: boolean; town?: boolean }[] = [
   { name: "London", at: OFFICES["London"]!, office: true },
   { name: "Leeds", at: OFFICES["Leeds"]!, office: true },
   { name: "Newcastle", at: project(54.978, -1.617) },
@@ -24,6 +25,11 @@ export const CITIES: { name: string; at: Point; office?: boolean }[] = [
   { name: "York", at: project(53.96, -1.082) },
   { name: "Hull", at: project(53.745, -0.336) },
   { name: "Bradford", at: project(53.795, -1.759) },
+  ...PLACES.filter((p) => p[4]).map(([name, lat, lon]) => ({
+    name,
+    at: project(lat, lon),
+    town: true,
+  })),
 ];
 
 /** Camera description: look-at point in map pixels, distance factor (1 = whole island), tilt and turn in degrees. */
@@ -202,6 +208,8 @@ function dataTexture(
 export type UkScene = ReturnType<typeof createUkScene>;
 
 export function createUkScene(canvas: HTMLCanvasElement) {
+  // every colour in this scene is authored as it should appear on screen
+  THREE.ColorManagement.enabled = false;
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -331,6 +339,328 @@ export function createUkScene(canvas: HTMLCanvasElement) {
   );
   scene.add(new THREE.Mesh(seaGeo, seaMat));
 
+  /* towns, street lights and motorways */
+  const scenery = new THREE.Group();
+  scene.add(scenery);
+  const onLand = (x: number, y: number) =>
+    x > 0 &&
+    y > 0 &&
+    x < W &&
+    y < H &&
+    !!terrain.mask[Math.floor(y * 2) * terrain.idW + Math.floor(x * 2)];
+  // fixed seed, so the towns look the same on every visit
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  /** A point scattered around a centre, denser towards the middle. */
+  const around = ([x, y]: Point, radius: number): Point => {
+    const a = random() * Math.PI * 2;
+    const r = Math.pow(random(), 1.6) * radius;
+    return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.85];
+  };
+
+  const blocks: { at: Point; w: number; d: number; h: number; tone: number; rot: number }[] = [];
+  const beacons: number[] = [];
+  const glows: { at: Point; radius: number; size: number }[] = [];
+  const lamps: number[] = [];
+  const lampColours: number[] = [];
+  const lamp = ([x, y]: Point, strength: number) => {
+    if (!onLand(x, y)) return;
+    lamps.push(wx(x), heightAt(x, y) + 0.008, wz(y));
+    lampColours.push(strength, strength * (0.66 + random() * 0.2), strength * 0.34);
+  };
+  for (const [name, lat, lon, size] of PLACES) {
+    const centre = project(lat, lon);
+    const radius = 4 + size * 14;
+    // each town keeps one street direction, so the blocks line up like a real grid
+    const grid = random() * Math.PI;
+    glows.push({ at: centre, radius, size });
+    for (let i = 0; i < Math.round((small ? 100 : 200) * size + 14); i++) {
+      const at = around(centre, radius * 0.75);
+      if (!onLand(at[0], at[1])) continue;
+      const core = 1 - Math.hypot(at[0] - centre[0], at[1] - centre[1]) / radius;
+      const tower = size > 0.3 && random() < 0.07 * core;
+      const h = tower
+        ? 0.09 + random() * 0.11 * (name === "London" ? 1.5 : 1)
+        : 0.014 + random() * 0.048 * core;
+      blocks.push({
+        at,
+        w: 0.012 + random() * 0.014,
+        d: 0.012 + random() * 0.014,
+        h,
+        tone: 0.62 + random() * 0.38,
+        rot: grid + (random() < 0.25 ? random() * 1.2 : 0),
+      });
+      if (tower && h > 0.1) beacons.push(wx(at[0]), heightAt(at[0], at[1]) - 0.003 + h, wz(at[1]));
+    }
+    // low houses thinning out around the edge of the town
+    for (let i = 0; i < Math.round((small ? 60 : 130) * size + 6); i++) {
+      const at = around(centre, radius * 1.45);
+      if (!onLand(at[0], at[1])) continue;
+      blocks.push({
+        at,
+        w: 0.008 + random() * 0.008,
+        d: 0.008 + random() * 0.008,
+        h: 0.008 + random() * 0.014,
+        tone: 0.55 + random() * 0.3,
+        rot: grid,
+      });
+    }
+    for (let i = 0; i < Math.round(size * (small ? 160 : 300) + 14); i++)
+      lamp(around(centre, radius), 0.4 + random() * 0.6);
+  }
+  // scattered villages
+  for (let i = 0; i < (small ? 260 : 520); i++) {
+    const centre: Point = [random() * W, 180 + random() * (H - 180)];
+    if (!onLand(centre[0], centre[1]) || heightAt(centre[0], centre[1]) > 0.14) continue;
+    for (let k = 0; k < 4; k++) lamp(around(centre, 2.4), 0.2 + random() * 0.35);
+  }
+
+  const roadPoints: number[] = [];
+  type Sample = { x: number; y: number; z: number; on: boolean };
+  const lanes: Sample[][] = [];
+  for (const road of ROADS) {
+    const way = road.map(([lat, lon]) => new THREE.Vector2(...project(lat, lon)));
+    const curve = new THREE.SplineCurve(way);
+    const count = Math.ceil(curve.getLength() / 2);
+    let previous: THREE.Vector2 | undefined;
+    const samples: Sample[] = [];
+    for (let i = 0; i <= count; i++) {
+      const p = curve.getPoint(i / count);
+      samples.push({
+        x: wx(p.x),
+        y: heightAt(p.x, p.y) + 0.009,
+        z: wz(p.y),
+        on: onLand(p.x, p.y),
+      });
+      if (previous && onLand(previous.x, previous.y) && onLand(p.x, p.y)) {
+        roadPoints.push(wx(previous.x), heightAt(previous.x, previous.y) + 0.007, wz(previous.y));
+        roadPoints.push(wx(p.x), heightAt(p.x, p.y) + 0.007, wz(p.y));
+      }
+      if (i % 2 === 0) lamp([p.x, p.y], 0.45);
+      previous = p;
+    }
+    lanes.push(samples);
+  }
+  const roadGeo = keep(new THREE.BufferGeometry());
+  roadGeo.setAttribute("position", new THREE.Float32BufferAttribute(roadPoints, 3));
+  const roadMat = keep(
+    new THREE.LineBasicMaterial({ color: "#e8c78a", transparent: true, opacity: 0.55 }),
+  );
+  scenery.add(new THREE.LineSegments(roadGeo, roadMat));
+
+  const blockGeo = keep(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0));
+  const blockMat = keep(new THREE.MeshLambertMaterial());
+  const city = keep(new THREE.InstancedMesh(blockGeo, blockMat, blocks.length));
+  const place = new THREE.Object3D();
+  const tint = new THREE.Color();
+  blocks.forEach((b, i) => {
+    place.position.set(wx(b.at[0]), heightAt(b.at[0], b.at[1]) - 0.003, wz(b.at[1]));
+    place.scale.set(b.w, b.h, b.d);
+    place.rotation.y = b.rot;
+    place.updateMatrix();
+    city.setMatrixAt(i, place.matrix);
+    city.setColorAt(i, tint.setRGB(b.tone * 0.92, b.tone * 0.94, b.tone));
+  });
+  scenery.add(city);
+  const sunlight = new THREE.DirectionalLight("#ffe2b8", 2.1);
+  sunlight.position.set(-6, 5.5, -3.5);
+  scene.add(sunlight, new THREE.HemisphereLight("#a9c6ff", "#202a33", 1.7));
+
+  // one soft round sprite shared by every light
+  const dot = document.createElement("canvas");
+  dot.width = dot.height = 32;
+  const pen = dot.getContext("2d")!;
+  const fade = pen.createRadialGradient(16, 16, 0, 16, 16, 16);
+  fade.addColorStop(0, "rgba(255,255,255,1)");
+  fade.addColorStop(0.35, "rgba(255,255,255,0.5)");
+  fade.addColorStop(1, "rgba(255,255,255,0)");
+  pen.fillStyle = fade;
+  pen.fillRect(0, 0, 32, 32);
+  const dotTexture = keep(new THREE.CanvasTexture(dot));
+  const lampGeo = keep(new THREE.BufferGeometry());
+  lampGeo.setAttribute("position", new THREE.Float32BufferAttribute(lamps, 3));
+  lampGeo.setAttribute("color", new THREE.Float32BufferAttribute(lampColours, 3));
+  const lampMat = keep(
+    new THREE.PointsMaterial({
+      size: 0.048,
+      map: dotTexture,
+      vertexColors: true,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
+  scenery.add(new THREE.Points(lampGeo, lampMat));
+
+  /* red aircraft beacons on the tallest towers */
+  const beaconGeo = keep(new THREE.BufferGeometry());
+  beaconGeo.setAttribute("position", new THREE.Float32BufferAttribute(beacons, 3));
+  const beaconMat = keep(
+    new THREE.PointsMaterial({
+      size: 0.04,
+      color: "#ff4a3a",
+      map: dotTexture,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
+  scenery.add(new THREE.Points(beaconGeo, beaconMat));
+
+  /* warm glow of the built-up area under each larger town */
+  const glowCanvas = document.createElement("canvas");
+  glowCanvas.width = glowCanvas.height = 64;
+  const glowPen = glowCanvas.getContext("2d")!;
+  const glowFade = glowPen.createRadialGradient(32, 32, 0, 32, 32, 32);
+  glowFade.addColorStop(0, "rgba(255,190,120,0.85)");
+  glowFade.addColorStop(0.45, "rgba(255,150,70,0.26)");
+  glowFade.addColorStop(1, "rgba(255,120,40,0)");
+  glowPen.fillStyle = glowFade;
+  glowPen.fillRect(0, 0, 64, 64);
+  const glowGeo = keep(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
+  const glowMat = keep(
+    new THREE.MeshBasicMaterial({
+      map: keep(new THREE.CanvasTexture(glowCanvas)),
+      transparent: true,
+      opacity: 0.4,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
+  for (const g of glows) {
+    if (g.size < 0.1 || !onLand(g.at[0], g.at[1])) continue;
+    const mesh = new THREE.Mesh(glowGeo, glowMat);
+    const d = (g.radius * 2) / 100;
+    mesh.scale.set(d, 1, d);
+    mesh.position.set(wx(g.at[0]), heightAt(g.at[0], g.at[1]) + 0.005, wz(g.at[1]));
+    scenery.add(mesh);
+  }
+
+  /* woodland: clumps of conifers (north and high ground) and broadleaf trees (lowlands) */
+  const cell = (i: number, j: number) => {
+    const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  const valueNoise = (x: number, y: number) => {
+    const i = Math.floor(x);
+    const j = Math.floor(y);
+    const fx = x - i;
+    const fy = y - j;
+    const u = fx * fx * (3 - 2 * fx);
+    const v = fy * fy * (3 - 2 * fy);
+    return (
+      cell(i, j) * (1 - u) * (1 - v) +
+      cell(i + 1, j) * u * (1 - v) +
+      cell(i, j + 1) * (1 - u) * v +
+      cell(i + 1, j + 1) * u * v
+    );
+  };
+  const woodland = (x: number, y: number) =>
+    0.55 * valueNoise(x / 38, y / 38) +
+    0.3 * valueNoise(x / 17 + 9, y / 17 + 4) +
+    0.15 * valueNoise(x / 7 + 3, y / 7 + 8);
+  const towns = PLACES.map(([, lat, lon, size]) => ({ at: project(lat, lon), r: (4 + size * 14) * 0.95 }));
+  const nearTown = (x: number, y: number) =>
+    towns.some((t) => Math.hypot(x - t.at[0], y - t.at[1]) < t.r);
+  type Tree = { x: number; y: number; h: number; w: number; t: number };
+  const conifers: Tree[] = [];
+  const broadleaves: Tree[] = [];
+  const treeLimit = small ? 3200 : 7000;
+  for (let i = 0; i < (small ? 24000 : 52000); i++) {
+    if (conifers.length + broadleaves.length >= treeLimit) break;
+    const x = random() * W;
+    const y = random() * H;
+    if (!onLand(x, y)) continue;
+    const high = heightAt(x, y) - BASE_HEIGHT;
+    if (high > 0.15) continue; // above the tree line
+    const wood = woodland(x, y);
+    const density = Math.min(1, Math.max(0, (wood - 0.5) / 0.18));
+    if (random() > density * density * (3 - 2 * density)) continue;
+    if (nearTown(x, y)) continue;
+    const tree: Tree = {
+      x,
+      y,
+      h: 0.028 + random() * 0.034,
+      w: 0.012 + random() * 0.01,
+      t: random(),
+    };
+    const conifer = y < 400 || high > 0.07 ? random() < 0.85 : random() < 0.3;
+    (conifer ? conifers : broadleaves).push(tree);
+  }
+  const plant = (geo: THREE.BufferGeometry, trees: Tree[], base: [number, number, number], squash: number) => {
+    const mesh = keep(new THREE.InstancedMesh(geo, keep(new THREE.MeshLambertMaterial()), trees.length));
+    const o = new THREE.Object3D();
+    const c = new THREE.Color();
+    trees.forEach((t, i) => {
+      o.position.set(wx(t.x), heightAt(t.x, t.y) - 0.003, wz(t.y));
+      o.scale.set(t.w, t.h * squash, t.w);
+      o.rotation.y = t.t * 6.28;
+      o.updateMatrix();
+      mesh.setMatrixAt(i, o.matrix);
+      const shade = 0.75 + t.t * 0.5;
+      mesh.setColorAt(i, c.setRGB(base[0] * shade, base[1] * shade, base[2] * shade));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    scenery.add(mesh);
+  };
+  plant(keep(new THREE.ConeGeometry(0.5, 1, 6, 1).translate(0, 0.5, 0)), conifers, [0.05, 0.17, 0.1], 1.25);
+  plant(keep(new THREE.SphereGeometry(0.5, 6, 5).translate(0, 0.6, 0)), broadleaves, [0.14, 0.27, 0.09], 0.9);
+
+  /* traffic: headlights one way, tail lights the other, drifting along the motorways */
+  type Car = { at: number; speed: number };
+  const traffic: { samples: Sample[]; cars: Car[] }[] = lanes.map((samples) => {
+    const n = samples.length - 1;
+    const cars: Car[] = [];
+    const total = Math.max(3, Math.round(n / (small ? 6 : 3.2)));
+    for (let i = 0; i < total; i++)
+      cars.push({ at: random() * n, speed: (random() < 0.5 ? -1 : 1) * (6 + random() * 8) });
+    return { samples, cars };
+  });
+  const carCount = traffic.reduce((sum, lane) => sum + lane.cars.length, 0);
+  const carPos = new Float32Array(carCount * 3);
+  const carColour: number[] = [];
+  for (const lane of traffic)
+    for (const car of lane.cars)
+      carColour.push(...(car.speed > 0 ? [0.95, 0.88, 0.62] : [0.95, 0.2, 0.14]));
+  const carAttr = new THREE.BufferAttribute(carPos, 3);
+  carAttr.setUsage(THREE.DynamicDrawUsage);
+  const carGeo = keep(new THREE.BufferGeometry());
+  carGeo.setAttribute("position", carAttr);
+  carGeo.setAttribute("color", new THREE.Float32BufferAttribute(carColour, 3));
+  const cars = new THREE.Points(
+    carGeo,
+    keep(
+      new THREE.PointsMaterial({
+        size: 0.03,
+        map: dotTexture,
+        vertexColors: true,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    ),
+  );
+  cars.frustumCulled = false; // the points move, so the first bounding sphere would be wrong
+  scenery.add(cars);
+  const driveCars = (seconds: number) => {
+    let k = 0;
+    for (const { samples, cars: list } of traffic) {
+      const n = samples.length - 1;
+      for (const car of list) {
+        const f = (((car.at + car.speed * seconds) % n) + n) % n;
+        const i = Math.floor(f);
+        const m = f - i;
+        const a = samples[i]!;
+        const b = samples[i + 1]!;
+        carPos[k * 3] = a.x + (b.x - a.x) * m;
+        carPos[k * 3 + 1] = a.on && b.on ? a.y + (b.y - a.y) * m : -5; // never drive into the sea
+        carPos[k * 3 + 2] = a.z + (b.z - a.z) * m;
+        k++;
+      }
+    }
+    carAttr.needsUpdate = true;
+  };
+
   /* city markers */
   const pinMat = keep(new THREE.MeshBasicMaterial({ color: "#ffffff" }));
   const haloMat = keep(
@@ -347,10 +677,10 @@ export function createUkScene(canvas: HTMLCanvasElement) {
   const pins = CITIES.map((c) => {
     const group = new THREE.Group();
     group.position.set(wx(c.at[0]), 0, wz(c.at[1]));
-    const tall = c.office ? 0.34 : 0.07;
+    const tall = c.office ? 0.34 : c.town ? 0.1 : 0.07;
     const stem = new THREE.Mesh(stemGeo, pinMat);
     const head = new THREE.Mesh(headGeo, pinMat);
-    head.scale.setScalar(c.office ? 0.038 : 0.02);
+    head.scale.setScalar(c.office ? 0.038 : c.town ? 0.013 : 0.02);
     const ring = new THREE.Mesh(ringGeo, haloMat);
     group.add(stem, head, ring);
     scene.add(group);
@@ -370,6 +700,56 @@ export function createUkScene(canvas: HTMLCanvasElement) {
   const corridor = new THREE.Mesh(tube, keep(new THREE.MeshBasicMaterial({ color: "#8fe6ff" })));
   scene.add(corridor);
 
+  /* tour line: one glowing arc that links a list of cities in order, with a bright head running along it */
+  const tourMat = keep(new THREE.MeshBasicMaterial({ color: "#8fe6ff" }));
+  const tourHead = new THREE.Mesh(
+    keep(new THREE.SphereGeometry(0.02, 16, 12)),
+    keep(new THREE.MeshBasicMaterial({ color: "#ffffff" })),
+  );
+  tourHead.visible = false;
+  scene.add(tourHead);
+  let tourMesh: THREE.Mesh | undefined;
+  let tourCurve: THREE.CatmullRomCurve3 | undefined;
+  let tourIndexCount = 0;
+  /** Builds the line through the given map points. Returns how far along the line (0..1) each city sits. */
+  const buildTour = (stops: Point[]) => {
+    if (tourMesh) {
+      scene.remove(tourMesh);
+      tourMesh.geometry.dispose();
+    }
+    const pts: THREE.Vector3[] = [];
+    const at: number[] = [];
+    stops.forEach(([x, y], i) => {
+      const base = heightAt(x, y) + 0.05;
+      const before = stops[i - 1];
+      if (before) {
+        const from = pts[pts.length - 1]!;
+        const gap = Math.hypot(x - before[0], y - before[1]) / 100;
+        const lift = 0.06 + gap * 0.3;
+        for (let k = 1; k <= 20; k++) {
+          const u = k / 20;
+          pts.push(
+            new THREE.Vector3(
+              from.x + (wx(x) - from.x) * u,
+              from.y + (base - from.y) * u + Math.sin(Math.PI * u) * lift,
+              from.z + (wz(y) - from.z) * u,
+            ),
+          );
+        }
+      } else pts.push(new THREE.Vector3(wx(x), base, wz(y)));
+      at.push(pts.length - 1);
+    });
+    let total = 0;
+    const cum = pts.map((q, i) => (total += i ? q.distanceTo(pts[i - 1]!) : 0));
+    tourCurve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
+    const geo = new THREE.TubeGeometry(tourCurve, 900, 0.0045, 6);
+    tourIndexCount = geo.index!.count;
+    tourMesh = new THREE.Mesh(geo, tourMat);
+    tourMesh.visible = false;
+    scene.add(tourMesh);
+    return at.map((i) => cum[i]! / total);
+  };
+
   let width = 1;
   let height = 1;
   let fit = 14;
@@ -387,7 +767,7 @@ export function createUkScene(canvas: HTMLCanvasElement) {
 
   const setPose = (p: Pose) => {
     const d = fit * p.zoom;
-    const tilt = (p.tilt * Math.PI) / 180;
+    const tilt = (Math.min(62, Math.max(0, p.tilt)) * Math.PI) / 180; // never reaches the horizon
     const yaw = (p.yaw * Math.PI) / 180;
     const target = new THREE.Vector3(wx(p.x), 0.05, wz(p.y));
     camera.position.set(
@@ -414,13 +794,23 @@ export function createUkScene(canvas: HTMLCanvasElement) {
   };
 
   /** Draws one frame. `route` is 0..1 along the corridor, `seconds` drives the water and marker rings. */
-  const render = (seconds: number, route = 1, lift = 1) => {
+  const render = (seconds: number, route = 1, lift = 1, tour = 0) => {
     time.value = seconds;
     rise.value = lift;
+    driveCars(seconds);
+    beaconMat.opacity = 0.55 + 0.45 * Math.sin(seconds * 3.2);
     cliffs.scale.y = lift;
+    scenery.scale.y = lift;
     shoreline.position.y = (lift - 1) * BASE_HEIGHT;
     tube.setDrawRange(0, Math.floor((tubeCount / 3) * route) * 3);
     corridor.visible = route > 0;
+    if (tourMesh && tourCurve) {
+      const q = Math.min(1, Math.max(0, tour));
+      tourMesh.visible = q > 0;
+      tourMesh.geometry.setDrawRange(0, Math.floor((tourIndexCount / 3) * q) * 3);
+      tourHead.visible = q > 0 && q < 1;
+      if (tourHead.visible) tourHead.position.copy(tourCurve.getPointAt(q));
+    }
     pins.forEach((p, i) => {
       const base = p.ground * lift;
       p.stem.position.y = base;
@@ -428,7 +818,7 @@ export function createUkScene(canvas: HTMLCanvasElement) {
       p.head.position.y = base + p.tall;
       p.ring.position.y = base + 0.012;
       const beat = (seconds * 0.6 + i * 0.13) % 1;
-      p.ring.scale.setScalar((p.office ? 0.16 : 0.07) * (0.5 + beat * 0.5));
+      p.ring.scale.setScalar((p.office ? 0.16 : p.town ? 0.045 : 0.07) * (0.5 + beat * 0.5));
     });
     renderer.render(scene, camera);
   };
@@ -439,6 +829,34 @@ export function createUkScene(canvas: HTMLCanvasElement) {
     const p = pins[i]!;
     v.set(p.group.position.x, p.head.position.y, p.group.position.z).project(camera);
     return { x: (v.x * 0.5 + 0.5) * width, y: (-v.y * 0.5 + 0.5) * height, visible: v.z < 1 };
+  };
+
+  /** Moves the HTML labels onto their markers, hiding any that would overlap an earlier one. */
+  const placeLabels = (
+    labels: (HTMLElement | null)[],
+    wanted: (city: (typeof CITIES)[number]) => boolean,
+  ) => {
+    const taken: [number, number, number, number][] = [];
+    CITIES.forEach((city, i) => {
+      const el = labels[i];
+      if (!el) return;
+      const p = cityOnScreen(i);
+      const chip = el.firstElementChild as HTMLElement;
+      const half = chip.offsetWidth / 2;
+      const box: [number, number, number, number] = [
+        p.x - half,
+        p.y - 9 - chip.offsetHeight,
+        p.x + half,
+        p.y - 9,
+      ];
+      const clear = taken.every(
+        (t) => box[2] < t[0] || box[0] > t[2] || box[3] < t[1] || box[1] > t[3],
+      );
+      const on = p.visible && wanted(city) && (city.office || clear);
+      if (on) taken.push(box);
+      el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+      el.style.opacity = on ? "1" : "0";
+    });
   };
 
   const ray = new THREE.Raycaster();
@@ -460,5 +878,5 @@ export function createUkScene(canvas: HTMLCanvasElement) {
   };
 
   resize();
-  return { resize, setPose, setAreas, render, cityOnScreen, pick, dispose };
+  return { resize, setPose, setAreas, render, placeLabels, pick, buildTour, dispose };
 }

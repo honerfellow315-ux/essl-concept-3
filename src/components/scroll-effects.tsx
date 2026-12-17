@@ -29,7 +29,9 @@ const GENERIC =
 // Hero pieces opt in explicitly, so the hero sinks piece by piece (title first, cards last).
 const HERO = ".hero-copy h1, .hero-subtitle, .hero-description, .hero-actions, .hero-stats > li";
 // Scenes that manage their own scrolling are left alone.
-const SKIP = ".legacy-section, .years-intro, [data-no-sink]";
+// Card grids driven by DepthCards (depth-cards.tsx) own their own translate / rotate, so they are left alone here.
+const SKIP =
+  ".legacy-section, .years-intro, [data-no-sink], .services-grid, .industry-grid, .atlas-offices, .ct-grid";
 // Image cards whose light ring spins while they are on screen.
 const RING = ".service-card, .industry-tile, .insight-card";
 // Containers whose children get a directional reveal.

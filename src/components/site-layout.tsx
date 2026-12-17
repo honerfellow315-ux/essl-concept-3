@@ -6,6 +6,7 @@ import { ArrowUpRight, ChevronDown, Facebook, Instagram, Linkedin, Mail, Menu, P
 import { orbitSymbol, logoWhite, anniversaryEmblem } from "../lib/images";
 import { COMPANY, MAIN_NAV, SERVICES } from "../lib/site-data";
 import { ScrollEffects } from "./scroll-effects";
+import { DepthCards } from "./depth-cards";
 
 // Android and Apple marks (Simple Icons, CC0)
 const ANDROID_PATH =
@@ -183,6 +184,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         </header>
 
         <ScrollEffects />
+        <DepthCards />
         <main>{children}</main>
 
         <footer className="site-footer">

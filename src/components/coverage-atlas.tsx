@@ -25,7 +25,7 @@ function areaFromPostcode(input: string) {
 
 /** Frames a set of areas. */
 function poseFor(codes: string[]): Pose {
-  if (!codes.length) return HOME;
+  if (!codes.length) return { ...HOME }; // a copy: the caller adds the user's drag to it
   const xs = codes.map((c) => CENTRES[c]![0]);
   const ys = codes.map((c) => CENTRES[c]![1]);
   const mid = (v: number[]) => (Math.min(...v) + Math.max(...v)) / 2;
@@ -269,6 +269,8 @@ function Map3D({
   const view = useRef({ layer, selected, onPick });
   view.current = { layer, selected, onPick };
   const orbit = useRef({ yaw: 0, tilt: 0 });
+  /** pointer position over the map, -1..1, for a slight mouse-follow */
+  const hover = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     if (!live) return;
@@ -292,8 +294,16 @@ function Map3D({
       canvas.setPointerCapture(e.pointerId);
     };
     const move = (e: PointerEvent) => {
+      if (drag && e.pointerType === "mouse" && !(e.buttons & 1)) drag = null; // the release was missed
       if (!drag) {
-        const code = scene?.pick(...local(e));
+        const [px, py] = local(e);
+        if (e.pointerType === "mouse" && !still) {
+          hover.current = {
+            x: (px / canvas.clientWidth) * 2 - 1,
+            y: (py / canvas.clientHeight) * 2 - 1,
+          };
+        }
+        const code = scene?.pick(px, py);
         canvas.style.cursor = code && AREAS[code]?.r ? "pointer" : "grab";
         return;
       }
@@ -302,9 +312,10 @@ function Map3D({
       drag.moved += Math.abs(dx) + Math.abs(dy);
       drag.x = e.clientX;
       drag.y = e.clientY;
-      orbit.current.yaw = Math.min(55, Math.max(-55, orbit.current.yaw - dx * 0.25));
-      orbit.current.tilt = Math.min(22, Math.max(-28, orbit.current.tilt - dy * 0.15));
+      orbit.current.yaw = Math.min(22, Math.max(-22, orbit.current.yaw - dx * 0.07));
+      orbit.current.tilt = Math.min(10, Math.max(-12, orbit.current.tilt - dy * 0.05));
     };
+    const leave = () => (hover.current = { x: 0, y: 0 });
     const up = (e: PointerEvent) => {
       if (drag && drag.moved < 8) {
         const code = scene?.pick(...local(e));
@@ -328,11 +339,11 @@ function Map3D({
           if (!onScreen) return;
           const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
           last = now;
-          const ease = still ? 1 : 1 - Math.exp(-dt * 4);
+          const ease = still ? 1 : 1 - Math.exp(-dt * 2.4);
           const { layer: l, selected: sel } = view.current;
           const goal = poseFor(sel);
-          goal.yaw += orbit.current.yaw;
-          goal.tilt += orbit.current.tilt;
+          goal.yaw += orbit.current.yaw - hover.current.x * 3.5;
+          goal.tilt += orbit.current.tilt - hover.current.y * 2;
           (Object.keys(pose) as (keyof Pose)[]).forEach(
             (k) => (pose[k] += (goal[k] - pose[k]) * ease),
           );
@@ -352,15 +363,12 @@ function Map3D({
             (c) => chosen.has(c),
           );
           scene!.render(still ? 0 : now / 1000);
-          const wide = box.clientWidth > 640 || pose.zoom < 0.6;
-          CITIES.forEach((c, i) => {
-            const el = labelRefs.current[i];
-            if (!el) return;
-            const p = scene!.cityOnScreen(i);
-            const on = p.visible && (c.office || (wide && pose.zoom < 0.6));
-            el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
-            el.style.opacity = on ? "1" : "0";
-          });
+          const close = pose.zoom < 0.6;
+          const roomy = box.clientWidth > 640;
+          scene!.placeLabels(
+            labelRefs.current,
+            (c) => c.office || (close ? true : roomy && !!c.town),
+          );
         };
         raf = requestAnimationFrame(frame);
         io = new IntersectionObserver(([en]) => (onScreen = !!en?.isIntersecting));
@@ -371,6 +379,7 @@ function Map3D({
         canvas.addEventListener("pointermove", move);
         canvas.addEventListener("pointerup", up);
         canvas.addEventListener("pointercancel", cancel);
+        canvas.addEventListener("pointerleave", leave);
       })
       .catch(() => setFailed(true));
 
@@ -383,6 +392,7 @@ function Map3D({
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", up);
       canvas.removeEventListener("pointercancel", cancel);
+      canvas.removeEventListener("pointerleave", leave);
       scene?.dispose();
       delete box.dataset["ready"];
     };
