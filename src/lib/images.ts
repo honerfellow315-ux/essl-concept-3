@@ -32,3 +32,4 @@ export const industryEventsImage = img("industry-3-events.jpg");
 export const industryRetailImage = img("industry-4-retail.jpg");
 export const industryResidentialImage = img("industry-residential.jpg");
 export const industryHospitalityImage = img("industry-6-hospitality.jpg");
+export const aboutTeamImage = img("csr-workplace.jpg");

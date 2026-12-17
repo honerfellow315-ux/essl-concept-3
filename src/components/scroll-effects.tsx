@@ -30,6 +30,8 @@ const GENERIC =
 const HERO = ".hero-copy h1, .hero-subtitle, .hero-description, .hero-actions, .hero-stats > li";
 // Scenes that manage their own scrolling are left alone.
 const SKIP = ".legacy-section, .years-intro, [data-no-sink]";
+// Image cards whose light ring spins while they are on screen.
+const RING = ".service-card, .industry-tile, .insight-card";
 // Containers whose children get a directional reveal.
 const GRIDS = "[class*='-grid'], [class*='-layout'], .stats-band, .about-facts";
 
@@ -390,6 +392,22 @@ export function ScrollEffects() {
       }
     };
 
+    // ---- card rings: only cards in view spin, and only with a fine pointer -------------------
+    const ringIO =
+      reduce || !fine
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              for (const en of entries) (en.target as HTMLElement).classList.toggle("ring-live", en.isIntersecting);
+            },
+            { rootMargin: "80px 0px" },
+          );
+    const scanRings = () => {
+      if (!ringIO) return;
+      ringIO.disconnect();
+      main.querySelectorAll<HTMLElement>(RING).forEach((c) => ringIO.observe(c));
+    };
+
     const rescan = () => {
       if (sectionSig() !== stackSig) buildStack();
       active.forEach(release);
@@ -399,6 +417,7 @@ export function ScrollEffects() {
       measure();
       setupBand();
       scanReveal();
+      scanRings();
       sweep();
       schedule();
     };
@@ -509,6 +528,8 @@ export function ScrollEffects() {
       mo.disconnect();
       bandIO?.disconnect();
       revealIO?.disconnect();
+      ringIO?.disconnect();
+      main.querySelectorAll(".ring-live").forEach((c) => c.classList.remove("ring-live"));
       window.clearTimeout(timer);
       window.clearTimeout(resizeTimer);
       timers.forEach((t) => window.clearTimeout(t));
