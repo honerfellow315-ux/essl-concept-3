@@ -162,10 +162,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               {menuOpen ? (
                 <X size={21} />
               ) : (
-                <svg className="menu-dots" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-                  <circle cx="5" cy="12" r="2.1" />
-                  <circle cx="12" cy="12" r="2.1" />
-                  <circle cx="19" cy="12" r="2.1" />
+                <svg className="menu-bars" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <line x1="4" y1="7" x2="20" y2="7" />
+                  <line x1="4" y1="12" x2="20" y2="12" />
+                  <line x1="4" y1="17" x2="20" y2="17" />
                 </svg>
               )}
             </button>

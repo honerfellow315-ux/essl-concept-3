@@ -8819,3 +8819,106 @@ a.cert-card:hover, a.cert-card:focus-visible { transform: translateY(-6px); box-
     color: var(--ice-dim, rgba(255, 255, 255, 0.78));
   }
 }
+
+/* ==========================================================================
+   Phone header: compact logo lockup (emblem | E·S·S·L) on the left, gap, Call + 3-bar menu on the right
+   ========================================================================== */
+@media (max-width: 760px) {
+  .site-nav {
+    height: 88px;
+    margin-bottom: -88px;
+  }
+  .nav-inner {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    height: 68px;
+    gap: 8px;
+    padding-inline: 14px 10px;
+  }
+  .brand-lockup {
+    display: flex;
+    grid-column: 1;
+    justify-self: start;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-emblem {
+    width: 50px;
+  }
+  .brand-rule {
+    display: block;
+    height: 22px;
+  }
+  .brand-wordmark {
+    position: relative;
+    left: auto;
+    top: auto;
+    translate: none;
+    width: 84px;
+    height: 14.3px;
+  }
+  .brand-wordmark img {
+    top: -10.3px;
+    left: -51.2px;
+    width: 136.6px;
+  }
+  .nav-mobile-cta {
+    grid-column: 2;
+    justify-self: end;
+    gap: 5px;
+    padding: 9px 14px;
+    font-size: 0.8rem;
+  }
+  .menu-toggle {
+    grid-column: 3;
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 380px) {
+  .brand-emblem {
+    width: 42px;
+  }
+  .brand-lockup {
+    gap: 6px;
+  }
+  .brand-wordmark {
+    width: 70px;
+    height: 11.9px;
+  }
+  .brand-wordmark img {
+    top: -8.6px;
+    left: -42.7px;
+    width: 113.8px;
+  }
+  .nav-mobile-cta {
+    padding: 8px 11px;
+  }
+}
+
+/* ==========================================================================
+   iPhone fix: the phone mockup stays inside the stage (no drop to the bottom)
+   ========================================================================== */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.phone-mockup {
+  aspect-ratio: auto;
+  height: calc(var(--phone-w) * 2.0556);
+  --phone-w: clamp(210px, 19vw, 262px);
+  width: var(--phone-w);
+  transform: translateZ(0);
+}
+.phone-mockup .phone-screen {
+  position: absolute;
+  inset: 10px;
+  height: auto;
+  min-height: 0;
+}
+@media (max-width: 900px) {
+  .phone-mockup {
+    --phone-w: 210px;
+  }
+}
