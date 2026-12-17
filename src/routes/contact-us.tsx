@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Mail, Phone } from "lucide-react";
 
 import { SiteLayout } from "../components/site-layout";
-import { Eyebrow, PageHero } from "../components/page-parts";
+import { PageHero } from "../components/page-parts";
 import { COMPANY, SERVICES } from "../lib/site-data";
 
 export const Route = createFileRoute("/contact-us")({
@@ -47,18 +47,8 @@ function ContactPage() {
         lead="We operate 24 hours a day, 7 days a week, including public holidays."
         crumbs={[{ label: "Contact us" }]}
       />
-      <section className="section page-section is-tint">
-        <div className="shell prose">
-          <Eyebrow>We always send</Eyebrow>
-          <h2>Quick Response</h2>
-          <p>
-            We have highly trained staff available that implement security measures around any Retail, Commercial or
-            Industrial Site.
-          </p>
-        </div>
-      </section>
       <section className="section page-section">
-        <div className="shell contact-grid">
+        <div className="shell ct-grid">
           <form className="contact-form" onSubmit={onSubmit}>
             <div className="field-row">
               <label>
@@ -108,8 +98,12 @@ function ContactPage() {
             {sent && <p className="form-note">Thank you. Your email app should have opened with the enquiry ready to send.</p>}
           </form>
 
-          <aside className="contact-side">
-            <Eyebrow>Let&rsquo;s talk</Eyebrow>
+          <aside className="ct-side">
+            <h2>Quick response</h2>
+            <p>
+              We have highly trained staff available that implement security measures around any Retail, Commercial or
+              Industrial Site.
+            </p>
             <a className="contact-line" href={COMPANY.phoneHref}>
               <Phone size={18} /> <span>Contact: {COMPANY.phone}</span>
             </a>
@@ -120,7 +114,7 @@ function ContactPage() {
               <Mail size={18} /> {COMPANY.email}
             </a>
             {COMPANY.offices.map((o) => (
-              <div key={o.label} className="info-card">
+              <div key={o.label} className="ct-office">
                 <h3>{o.label}</h3>
                 <p>
                   {o.lines[0]}
@@ -134,7 +128,7 @@ function ContactPage() {
       </section>
       <section className="section page-section">
         <div className="shell">
-          <Eyebrow>Find us</Eyebrow>
+          <h2>Find our head office</h2>
           <div className="contact-map">
             <iframe
               title="ESSL head office, 240 York Road, Leeds"

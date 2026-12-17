@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Phone, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Award, HardHat, HeartHandshake, LockKeyhole, Phone, ShieldCheck } from "lucide-react";
 
 import { ACCREDITATIONS, COMPANY } from "../lib/site-data";
 
@@ -89,21 +89,41 @@ export function QuoteBand({ title = "Get your free, no-obligation quote today" }
   );
 }
 
+// Drop official logo files into src/assets/certs/ named sia, iso, safecontractor, ico, social-value
+// (png, svg, jpg or webp). They replace the icons automatically.
+const CERT_LOGOS = import.meta.glob("../assets/certs/*.{png,svg,jpg,webp}", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const CERT_MARKS = [
+  { file: "sia", Icon: ShieldCheck },
+  { file: "iso", Icon: Award },
+  { file: "safecontractor", Icon: HardHat },
+  { file: "ico", Icon: LockKeyhole },
+  { file: "social-value", Icon: HeartHandshake },
+];
+
 export function AccreditationStrip() {
   return (
-    <section className="section accreditation-strip" aria-label="Accreditations and certifications">
+    <section className="section accreditation-strip cert" aria-labelledby="cert-title">
       <div className="shell">
-        <Eyebrow>Accreditations and certifications</Eyebrow>
-        <ul className="accreditation-list">
-          {ACCREDITATIONS.map((a) => (
-            <li key={a.name}>
-              <a href={a.href} target="_blank" rel="noreferrer">
-                <ShieldCheck size={18} />
-                <strong>{a.name}</strong>
-                <span>{a.note}</span>
-              </a>
-            </li>
-          ))}
+        <h2 id="cert-title">Accreditations and certifications</h2>
+        <ul className="cert-list">
+          {ACCREDITATIONS.map((a, i) => {
+            const mark = CERT_MARKS[i] ?? CERT_MARKS[0]!;
+            const logo = Object.entries(CERT_LOGOS).find(([path]) => path.split("/").pop()?.split(".")[0] === mark.file)?.[1];
+            return (
+              <li key={a.name}>
+                <a href={a.href} target="_blank" rel="noreferrer">
+                  <span className="cert-plate">
+                    {logo ? <img src={logo} alt="" /> : <mark.Icon size={38} strokeWidth={1.4} aria-hidden="true" />}
+                  </span>
+                  <strong>{a.name}</strong>
+                  <span className="cert-note">{a.note}</span>
+                  <span className="cert-view">
+                    {a.href.endsWith(".pdf") ? "View certificate" : "Check the register"} <ArrowUpRight size={15} />
+                  </span>
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>

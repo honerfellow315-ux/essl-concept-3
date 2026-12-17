@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { SiteLayout } from "../components/site-layout";
-import { AccreditationStrip, Eyebrow, PageHero, QuoteBand, Reveal } from "../components/page-parts";
+import { AccreditationStrip, PageHero, QuoteBand, Reveal } from "../components/page-parts";
 import { COMPANY, YEARS_OF_EXPERIENCE } from "../lib/site-data";
-import { aboutCompanyImage, aboutDetailImage } from "../lib/images";
+import { aboutCompanyImage, aboutDetailImage, aboutTeamImage, commercialImage } from "../lib/images";
 
 export const Route = createFileRoute("/about-us")({
   head: () => ({
@@ -17,6 +17,24 @@ export const Route = createFileRoute("/about-us")({
 
 const PLACES = ["London", "Leeds", "Bradford", "Darlington", "Newcastle", "Middlesbrough", "Hull", "York"];
 
+const PURPOSE = [
+  ["Our mission", "At ESSL, our mission is to deliver innovative and dependable security solutions that protect people, property, and peace of mind. We are dedicated to excellence, continual improvement, and earning the trust of our clients through integrity and performance."],
+  ["Our vision", "To be a leading force in the security industry by setting new standards in reliability, technology, and customer satisfaction. ESSL envisions a safer environment for all, driven by smart solutions and trusted service."],
+  ["Our goal", "To consistently provide reliable, tailored, and forward-thinking security services that meet evolving challenges. We strive to safeguard communities and businesses while building lasting partnerships based on trust and results."],
+];
+
+const COMMITMENT = [
+  ["People-driven culture", "Our team is our greatest asset. We foster an environment of respect, recognition, and open communication, ensuring every team member feels empowered.", aboutTeamImage.url],
+  ["Trusted partnerships", "We don\u2019t just provide a service\u2014we build lasting relationships. ESSL is dedicated to cultivating long-term partnerships founded on trust, transparency, and mutual growth.", commercialImage.url],
+];
+
+const REASONS = [
+  ["Founded in 2003", `${YEARS_OF_EXPERIENCE} years of professional protection.`],
+  ["Nationwide coverage", "Postcode-area coverage across the UK, from London to Leeds and beyond."],
+  ["24/7 support", "Our control room and operations team work around the clock."],
+  ["Client application", "Schedules, book-on/off, patrol logs and timesheets in your pocket."],
+];
+
 function AboutPage() {
   return (
     <SiteLayout>
@@ -28,8 +46,12 @@ function AboutPage() {
         crumbs={[{ label: "About us" }]}
       />
       <section className="section page-section">
-        <div className="shell split">
-          <Reveal className="split-copy">
+        <div className="shell ab-story">
+          <Reveal className="ab-copy">
+            <h2>Built on {YEARS_OF_EXPERIENCE} years of security experience</h2>
+            <p className="ab-lead">
+              ESSL was founded to provide specialist security services tailored to ensure the safety of people and property.
+            </p>
             <p>
               ESSL is committed to delivering tailored security solutions not only within London but also in surrounding
               regions including {PLACES.slice(1).join(", ")} and more.
@@ -40,120 +62,76 @@ function AboutPage() {
               dependable, responsive, and high-quality security services, making us a reliable partner in today&rsquo;s
               ever-evolving security environment.
             </p>
-            <p>
-              Call directly, 24/7: <a href={COMPANY.salesPhoneHref}>{COMPANY.salesPhone}</a>
-            </p>
+            <a className="ab-call" href={COMPANY.salesPhoneHref}>
+              <span>Call directly, 24/7</span>
+              <strong>{COMPANY.salesPhone}</strong>
+            </a>
           </Reveal>
-          <Reveal className="split-media" delay={0.1}>
-            <img src={aboutDetailImage.url} alt="ESSL security professional" loading="lazy" />
-          </Reveal>
+          <figure className="ab-photo">
+            <img src={aboutDetailImage.url} alt="ESSL security professional" />
+            <figcaption>
+              Our foundation and strength of our business is the very people that protect our clients daily. Our staff are
+              experienced, and tailor trained to meet client standards. As a business we emphasise on innovative solutions
+              and technology to support our services.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      <section className="section page-section">
-        <div className="shell prose">
-          <Reveal>
-            <Eyebrow>Complete range of professional security management services</Eyebrow>
-            <blockquote className="about-quote">
-              <p>
-                Built on {YEARS_OF_EXPERIENCE} years of security experience, ESSL was founded to provide specialist security
-                services tailored to ensure the safety of people and property.
-              </p>
-              <p>
-                Our foundation and strength of our business is the very people that protect our clients daily. Our staff are
-                experienced, and tailor trained to meet client standards.
-              </p>
-              <p>
-                As a business we emphasise on innovative solutions and technology to support our services.
-              </p>
-            </blockquote>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="section page-section is-tint">
-        <div className="shell">
-          <Eyebrow>Mission, vision and goal</Eyebrow>
-          <div className="card-grid three">
-            {[
-              [
-                "Our Mission",
-                "At ESSL, our mission is to deliver innovative and dependable security solutions that protect people, property, and peace of mind. We are dedicated to excellence, continual improvement, and earning the trust of our clients through integrity and performance.",
-              ],
-              [
-                "Our Vision",
-                "To be a leading force in the security industry by setting new standards in reliability, technology, and customer satisfaction. ESSL envisions a safer environment for all, driven by smart solutions and trusted service.",
-              ],
-              [
-                "Our Goal",
-                "To consistently provide reliable, tailored, and forward-thinking security services that meet evolving challenges. We strive to safeguard communities and businesses while building lasting partnerships based on trust and results.",
-              ],
-            ].map(([t, d]) => (
-              <Reveal key={t} className="info-card">
+      <section className="section page-section ab-dark">
+        <div className="shell ab-split">
+          <h2 className="ab-sticky">What we work towards</h2>
+          <div>
+            {PURPOSE.map(([t, d]) => (
+              <div key={t} className="ab-row">
                 <h3>{t}</h3>
                 <p>{d}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section page-section">
-        <div className="shell">
-          <Eyebrow>Our commitment</Eyebrow>
-          <h2>Delivering security with excellence</h2>
-          <div className="card-grid two">
-            {[
-              [
-                "People-Driven Culture",
-                "Our team is our greatest asset. We foster an environment of respect, recognition, and open communication, ensuring every team member feels empowered.",
-              ],
-              [
-                "Trusted Partnerships",
-                "We don\u2019t just provide a service\u2014we build lasting relationships. ESSL is dedicated to cultivating long-term partnerships founded on trust, transparency, and mutual growth.",
-              ],
-            ].map(([t, d]) => (
-              <Reveal key={t} className="info-card">
-                <h3>{t}</h3>
-                <p>{d}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section page-section is-tint">
-        <div className="shell">
-          <Eyebrow>Why choose us</Eyebrow>
-          <div className="card-grid four">
-            {[
-              ["Founded in 2003", `${YEARS_OF_EXPERIENCE} years of professional protection.`],
-              ["Nationwide coverage", "Postcode-area coverage across the UK, from London to Leeds and beyond."],
-              ["24/7 support", "Our control room and operations team work around the clock."],
-              ["Client application", "Schedules, book-on/off, patrol logs and timesheets in your pocket."],
-            ].map(([t, d]) => (
-              <Reveal key={t} className="info-card">
-                <h3>{t}</h3>
-                <p>{d}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section page-section">
-        <div className="shell">
-          <Eyebrow>Our offices</Eyebrow>
-          <div className="card-grid two">
-            {COMPANY.offices.map((o) => (
-              <div key={o.label} className="info-card">
-                <h3>{o.label}</h3>
-                <p>
-                  {o.lines[0]}
-                  <br />
-                  {o.lines[1]}
-                </p>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section page-section">
+        <div className="shell">
+          <h2>Delivering security with excellence</h2>
+          <div className="ab-pair">
+            {COMMITMENT.map(([t, d, img]) => (
+              <article key={t}>
+                <img src={img} alt="" loading="lazy" />
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section page-section is-tint">
+        <div className="shell ab-split">
+          <h2 className="ab-sticky">Why choose ESSL</h2>
+          <dl className="ab-facts">
+            {REASONS.map(([t, d]) => (
+              <div key={t}>
+                <dt>{t}</dt>
+                <dd>{d}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section className="section page-section">
+        <div className="shell">
+          <h2>Our offices</h2>
+          <div className="ab-offices">
+            {COMPANY.offices.map((o) => (
+              <address key={o.label}>
+                <h3>{o.label}</h3>
+                {o.lines[0]}
+                <br />
+                {o.lines[1]}
+              </address>
             ))}
           </div>
         </div>

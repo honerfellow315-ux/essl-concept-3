@@ -65,19 +65,30 @@ const SECTIONS: { title: string; body: string }[] = [
   },
 ];
 
+const slugify = (t: string) => t.toLowerCase().replace(/\s+/g, "-");
+
 function PrivacyPage() {
   return (
     <SiteLayout>
       <PageHero eyebrow="Legal" title="Privacy policy" crumbs={[{ label: "Privacy policy" }]} />
       <section className="section page-section">
-        <div className="shell prose">
+        <div className="shell pv-grid">
+          <nav className="pv-toc" aria-label="On this page">
+            <a href="#definitions">Definitions</a>
+            {SECTIONS.map((s) => (
+              <a key={s.title} href={`#${slugify(s.title)}`}>
+                {s.title}
+              </a>
+            ))}
+          </nav>
+          <div className="pv-body">
           <p>
             This document provides information about the principles of data processing policy of ESSL. When processing
             personal data, we comply with rules of Data Protection act and the objective of ESSL is to be your reliable
             partner who respects your rights, and to set an example of others on the market.
           </p>
 
-          <h2>1. Definitions</h2>
+          <h2 id="definitions">1. Definitions</h2>
           <ol className="policy-defs">
             {DEFINITIONS.map(([n, t]) => (
               <li key={n}>
@@ -88,7 +99,7 @@ function PrivacyPage() {
 
           {SECTIONS.map((s) => (
             <div key={s.title} className="policy-block">
-              <h2>{s.title}</h2>
+              <h2 id={slugify(s.title)}>{s.title}</h2>
               <p>{s.body}</p>
             </div>
           ))}
@@ -96,6 +107,7 @@ function PrivacyPage() {
           <p className="policy-contact">
             Questions about your data can be sent to <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
           </p>
+          </div>
         </div>
       </section>
     </SiteLayout>

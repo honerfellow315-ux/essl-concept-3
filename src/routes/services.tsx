@@ -2,9 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
 import { SiteLayout } from "../components/site-layout";
-import { AccreditationStrip, PageHero, QuoteBand, Reveal } from "../components/page-parts";
+import { AccreditationStrip, PageHero, QuoteBand } from "../components/page-parts";
 import { SERVICES } from "../lib/site-data";
-import { heroImage } from "../lib/images";
+import { heroImage, insightsImage, patrolImage } from "../lib/images";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -28,22 +28,22 @@ function ServicesPage() {
       />
       <section className="section page-section">
         <div className="shell">
-          <div className="card-grid three">
-            {SERVICES.map((s, i) => (
-              <Reveal key={s.slug} delay={(i % 3) * 0.06}>
-                <Link to="/$slug" params={{ slug: s.slug }} className="service-card">
-                  <img src={s.image} alt={s.alt} loading="lazy" />
-                  <div>
-                    <h3>{s.title}</h3>
-                    <p>{s.short}</p>
-                    <span>
-                      Learn more <ArrowUpRight size={14} />
-                    </span>
+          <ul className="sv-grid">
+            {SERVICES.map((s) => (
+              <li key={s.slug}>
+                <Link to="/$slug" params={{ slug: s.slug }} className="sv-item">
+                  <div className="sv-photo">
+                    <img src={s.image === patrolImage.url ? insightsImage.url : s.image} alt={s.alt} loading="lazy" />
                   </div>
+                  <h2>
+                    {s.title}
+                    <ArrowUpRight size={20} aria-hidden="true" />
+                  </h2>
+                  <p>{s.short}</p>
                 </Link>
-              </Reveal>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
       <AccreditationStrip />
