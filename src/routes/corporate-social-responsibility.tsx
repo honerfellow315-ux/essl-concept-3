@@ -73,7 +73,7 @@ function Page() {
             <ul className="check-list">
               {ACCREDITATIONS.map((a) => (
                 <li key={a.name}>
-                  <a href={a.href} target="_blank" rel="noreferrer">{a.name}</a>
+                  {a.href ? <a href={a.href} target="_blank" rel="noreferrer">{a.name}</a> : a.name}
                 </li>
               ))}
             </ul>

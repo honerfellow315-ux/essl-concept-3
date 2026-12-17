@@ -42,12 +42,16 @@ export const COMPANY = {
   ],
 } as const;
 
+// `logo` is the file name in src/assets/certs/. Leave `href` empty when there is nothing to open.
 export const ACCREDITATIONS = [
-  { name: "SIA Approved Contractor Scheme", note: "Door Supervision and Security Guarding", href: COMPANY.siaUrl },
-  { name: "ISO 9001", note: "Quality management", href: "/certificates/essl-iso-9001.pdf" },
-  { name: "SafeContractor", note: "Health and safety approved", href: "/certificates/essl-safecontractor.pdf" },
-  { name: "ICO registered", note: "Data protection", href: "/certificates/essl-ico-registration.pdf" },
-  { name: "Social Value", note: "Certificate of Social Value", href: "/certificates/essl-social-value.pdf" },
+  { logo: "sia", name: "SIA Approved Contractor Scheme", note: "Door Supervision and Security Guarding", href: COMPANY.siaUrl },
+  { logo: "social-value", name: "Social Value", note: "Certificate of Social Value", href: "/certificates/essl-social-value.pdf" },
+  { logo: "disability-confident", name: "Disability Confident", note: "Committed", href: "" },
+  { logo: "safecontractor", name: "SafeContractor", note: "Health and safety approved", href: "/certificates/essl-safecontractor.pdf" },
+  { logo: "ssip", name: "SSIP", note: "Safety Schemes in Procurement", href: "" },
+  { logo: "constructionline", name: "Constructionline", note: "Gold Member", href: "" },
+  { logo: "ico", name: "ICO registered", note: "Data protection", href: "/certificates/essl-ico-registration.pdf" },
+  { logo: "iso", name: "ISO 9001", note: "Quality management", href: "/certificates/essl-iso-9001.pdf" },
 ] as const;
 
 export const TESTIMONIALS = [
