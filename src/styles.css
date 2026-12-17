@@ -8724,3 +8724,98 @@ a.cert-card:hover, a.cert-card:focus-visible { transform: translateY(-6px); box-
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ==========================================================================
+   Compact mobile header: small logo, a call button in the middle, dots menu on the right
+   ========================================================================== */
+.nav-mobile-cta {
+  display: none;
+}
+@media (max-width: 760px) {
+  .nav-inner {
+    height: 60px;
+    gap: 8px;
+    padding-inline: 14px 10px;
+  }
+  .brand-lockup {
+    gap: 8px;
+  }
+  .brand-emblem {
+    width: 46px;
+  }
+  .brand-rule {
+    height: 18px;
+  }
+  .brand-wordmark {
+    width: 76px;
+    height: 13px;
+  }
+  .brand-wordmark img {
+    top: -9.3px;
+    left: -46.4px;
+    width: 123.8px;
+  }
+  .nav-mobile-cta {
+    display: inline-flex;
+    grid-column: 2;
+    justify-self: center;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--obsidian);
+    background: var(--ice);
+    box-shadow: 0 6px 18px rgba(8, 127, 229, 0.35);
+  }
+  .menu-toggle {
+    width: 40px;
+    height: 40px;
+  }
+}
+/* the Services entry of the phone menu opens as a dropdown of its pages */
+@media (max-width: 1260px) {
+  .mobile-group-row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .mobile-nav .mobile-group-row a {
+    flex: 1;
+    border-bottom: 0;
+  }
+  .mobile-group-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    color: var(--ice);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .mobile-group-toggle svg {
+    transition: transform 0.35s var(--ease);
+  }
+  .mobile-group-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .mobile-sub {
+    display: grid;
+    max-height: 0;
+    overflow: hidden;
+    padding-left: 14px;
+    transition: max-height 0.45s var(--ease);
+  }
+  .mobile-sub.is-open {
+    max-height: 640px;
+  }
+  .mobile-nav .mobile-sub a {
+    padding-block: 11px;
+    font-size: 0.93rem;
+    color: var(--ice-dim, rgba(255, 255, 255, 0.78));
+  }
+}

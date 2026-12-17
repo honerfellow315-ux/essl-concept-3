@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { MotionConfig, motion, useScroll } from "framer-motion";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ArrowUpRight, ChevronDown, Facebook, Instagram, Linkedin, Mail, Menu, Phone, Twitter, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Facebook, Instagram, Linkedin, Mail, Phone, Twitter, X } from "lucide-react";
 
 import { orbitSymbol, logoWhite, anniversaryEmblem } from "../lib/images";
 import { COMPANY, MAIN_NAV, SERVICES } from "../lib/site-data";
@@ -58,6 +58,7 @@ function AppPortal({ name, apps }: { name: string; apps: { ios: string; android:
 /** Shared chrome (header, footer) for every page. */
 export function SiteLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
   const { pathname } = useLocation();
   // 0 at the top of the page, 1 at the bottom; drives the light around the header
   const { scrollYProgress } = useScroll();
@@ -146,6 +147,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 </span>
               </Link>
             </div>
+            {/* phones only: a small call button sits in the middle of the header */}
+            <a className="nav-mobile-cta" href={COMPANY.phoneHref} aria-label="Call ESSL">
+              <Phone size={14} aria-hidden="true" /> Call
+            </a>
             <button
               className="menu-toggle"
               type="button"
@@ -154,7 +159,15 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((open) => !open)}
             >
-              {menuOpen ? <X size={21} /> : <Menu size={21} />}
+              {menuOpen ? (
+                <X size={21} />
+              ) : (
+                <svg className="menu-dots" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                  <circle cx="5" cy="12" r="2.1" />
+                  <circle cx="12" cy="12" r="2.1" />
+                  <circle cx="19" cy="12" r="2.1" />
+                </svg>
+              )}
             </button>
             </div>
           </div>
@@ -163,12 +176,40 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             className={menuOpen ? "mobile-nav is-open" : "mobile-nav"}
             aria-label="Mobile navigation"
           >
-            {MAIN_NAV.map((item) => (
-              <Link key={item.to} to={item.to}>
-                {item.label}
-                <ArrowUpRight size={15} />
-              </Link>
-            ))}
+            {MAIN_NAV.map((item) =>
+              "children" in item ? (
+                <div className="mobile-group" key={item.to}>
+                  <div className="mobile-group-row">
+                    <Link to={item.to}>{item.label}</Link>
+                    <button
+                      className="mobile-group-toggle"
+                      type="button"
+                      aria-label={servicesOpen ? "Hide service pages" : "Show service pages"}
+                      aria-expanded={servicesOpen}
+                      aria-controls="mobile-services"
+                      onClick={() => setServicesOpen((open) => !open)}
+                    >
+                      <ChevronDown size={18} />
+                    </button>
+                  </div>
+                  <div
+                    id="mobile-services"
+                    className={servicesOpen ? "mobile-sub is-open" : "mobile-sub"}
+                  >
+                    {SERVICES.map((service) => (
+                      <Link key={service.slug} to="/$slug" params={{ slug: service.slug }}>
+                        {service.title}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <Link key={item.to} to={item.to}>
+                  {item.label}
+                  <ArrowUpRight size={15} />
+                </Link>
+              ),
+            )}
             <a href={COMPANY.phoneHref}>
               24/7 operational support
               <ArrowUpRight size={15} />
