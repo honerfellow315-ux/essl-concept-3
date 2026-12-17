@@ -5,6 +5,7 @@ import { ArrowUpRight, ChevronDown, Facebook, Instagram, Linkedin, Mail, Menu, P
 
 import { orbitSymbol, logoWhite, anniversaryEmblem } from "../lib/images";
 import { COMPANY, MAIN_NAV, SERVICES } from "../lib/site-data";
+import { ScrollEffects } from "./scroll-effects";
 
 // Android and Apple marks (Simple Icons, CC0)
 const ANDROID_PATH =
@@ -181,6 +182,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           </nav>
         </header>
 
+        <ScrollEffects />
         <main>{children}</main>
 
         <footer className="site-footer">

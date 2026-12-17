@@ -28,7 +28,6 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { SiteLayout } from "../components/site-layout";
 
-import { LegacyExperience } from "../components/legacy-experience";
 import { YearsIntro } from "../components/years-intro";
 
 import {
@@ -334,12 +333,19 @@ function CountUp({ to, delay = 0 }: { to: number; delay?: number }) {
   );
 }
 
+const HERO_STATS = [
+  { Icon: CalendarDays, value: "EST. 2003", label: "Established in London", href: "#about" },
+  { Icon: BadgeCheck, value: "SIA ACS", label: "Approved Contractor Scheme" },
+  { Icon: ShieldCheck, value: "ISO 9001", label: "Quality management" },
+  { Icon: HardHat, value: "SafeContractor", label: "Accredited" },
+  { Icon: FileClock, value: "ICO", label: "Registered" },
+  { Icon: Users, value: "Social Value", label: "Certificate" },
+];
+
 function HomePage() {
   return (
     <SiteLayout>
           <YearsIntro />
-          <div className="hero-legacy">
-          <div className="hero-pin">
           <section className="hero-section" id="home" aria-labelledby="hero-title">
             <img
               className="hero-image"
@@ -357,14 +363,6 @@ function HomePage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               >
-                <a className="hero-est" href="#legacy" aria-label="Established 2003 — see the ESSL legacy">
-                  <img src={orbitSymbol.url} alt="" width="26" height="19" />
-                  <strong>EST. 2003</strong>
-                </a>
-                <p className="hero-kicker">
-                  <span className="kicker-line" /> European Security Services{" "}
-                  <span className="kicker-separator">/</span> London, UK
-                </p>
                 <h1 id="hero-title">
                   Protection is not an option.
                   <br />
@@ -384,22 +382,36 @@ function HomePage() {
                     Request a free quote <ArrowUpRight size={15} />
                   </Link>
                 </div>
-                <div className="hero-proof">
-                  <span>
-                    <span className="proof-icon">
-                      <Clock3 size={15} />
-                    </span>{" "}
-                    Support, day and night
-                  </span>
-                  <span className="proof-divider" />
-                  <span>
-                    <span className="proof-icon">
-                      <BadgeCheck size={15} />
-                    </span>{" "}
-                    SIA ACS
-                  </span>
-                </div>
               </motion.div>
+              <ul className="hero-stats" aria-label="Accreditations and key facts">
+                {HERO_STATS.map(({ Icon, value, label, href }, i) => {
+                  const body = (
+                    <>
+                      <span className="stat-icon">
+                        <Icon size={18} strokeWidth={1.8} />
+                      </span>
+                      <strong>{value}</strong>
+                      <small>{label}</small>
+                    </>
+                  );
+                  return (
+                    <motion.li
+                      key={value}
+                      initial={{ opacity: 0, y: 26 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.8, delay: 0.55 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      {href ? (
+                        <a className="stat-card" href={href}>
+                          {body}
+                        </a>
+                      ) : (
+                        <div className="stat-card">{body}</div>
+                      )}
+                    </motion.li>
+                  );
+                })}
+              </ul>
               <motion.div
                 className="hero-coordinate"
                 initial={{ opacity: 0 }}
@@ -410,52 +422,10 @@ function HomePage() {
                 <span className="coordinate-rule" />
                 <span>00°07′39″W</span>
               </motion.div>
-              <a className="scroll-cue" href="#legacy">
-                <span className="scroll-cue-icon">
-                  <ArrowDown size={14} />
-                </span>{" "}
-                Scroll · London to Leeds
-              </a>
             </div>
             <div className="hero-side-note">
               <span>Protection, with purpose.</span>
               <span className="side-note-line" />
-            </div>
-          </section>
-          </div>
-          <LegacyExperience />
-          </div>
-
-          <section
-            className="standards-strip"
-            id="standards"
-            aria-label="Professional standards named in the company brief"
-          >
-            <div className="shell standards-inner">
-              <div className="standards-heading">
-                <span>Trusted standards</span>
-                <strong>
-                  Professional standards.
-                  <br />
-                  Trusted protection.
-                </strong>
-              </div>
-              <div className="standard-wordmark">
-                SIA <small>Approved Contractor Scheme</small>
-              </div>
-              <div className="standard-wordmark">
-                ISO <small>9001</small>
-              </div>
-              <div className="standard-wordmark">
-                Safe<span>Contractor</span>
-              </div>
-              <div className="standard-wordmark">
-                ICO <small>Registration</small>
-              </div>
-              <div className="standard-wordmark">
-                Social <span>Value</span>
-                <small>Certificate</small>
-              </div>
             </div>
           </section>
 

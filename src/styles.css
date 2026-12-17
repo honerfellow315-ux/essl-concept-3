@@ -6451,3 +6451,310 @@ html[data-yi="play"] .years-intro * { visibility: visible; }
 @media (min-width: 641px) {
   .footer-bottom { padding-right: 84px; }
 }
+/* ==========================================================================
+   Hero v2: centred copy, no eyebrow, accreditation cards along the bottom
+   ========================================================================== */
+.hero-image {
+  left: 0;
+  width: 100%;
+  object-position: 62% center;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.hero-shade {
+  background:
+    radial-gradient(70% 62% at 50% 44%, rgba(5, 8, 16, 0.6), rgba(5, 8, 16, 0.26) 70%, transparent 100%),
+    linear-gradient(180deg, rgba(5, 8, 16, 0.7) 0%, rgba(5, 8, 16, 0.3) 38%, rgba(5, 8, 16, 0.94) 100%),
+    radial-gradient(800px 500px at 85% 15%, rgba(129, 59, 234, 0.24), transparent 70%);
+}
+.hero-section {
+  min-height: clamp(740px, 100svh, 1020px);
+}
+.hero-content {
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+  padding-block: 156px 92px;
+  transform-origin: center center;
+}
+.hero-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 1040px;
+  text-align: center;
+}
+.hero-copy h1 {
+  font-size: clamp(2.5rem, 5.8vw, 5.2rem);
+  line-height: 1.04;
+}
+.hero-subtitle {
+  margin-top: 22px;
+}
+.hero-description {
+  max-width: 60ch;
+  margin-inline: auto;
+}
+.hero-actions {
+  justify-content: center;
+  margin-top: 30px;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hero-stats li {
+  display: flex;
+}
+.stat-card {
+  position: relative;
+  display: grid;
+  flex: 1;
+  align-content: start;
+  justify-items: start;
+  gap: 4px;
+  padding: 18px 18px 16px;
+  /* one sharp corner pair, one rounded pair */
+  border-radius: 3px 26px 3px 26px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(33, 199, 233, 0.16), transparent 55%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 55%, rgba(129, 59, 234, 0.08)),
+    rgba(8, 13, 30, 0.62);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 22px 44px -26px rgba(0, 0, 0, 0.9);
+  transition: transform 0.45s var(--ease), border-color 0.4s, box-shadow 0.4s;
+}
+/* corner tick on the sharp top-left corner */
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  border-top: 2px solid var(--cyan);
+  border-left: 2px solid var(--cyan);
+  border-top-left-radius: 3px;
+  opacity: 0.85;
+  transition: width 0.45s var(--ease), height 0.45s var(--ease);
+}
+/* lime-to-violet hairline along the bottom */
+.stat-card::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--lime), var(--violet));
+  opacity: 0.7;
+}
+.stat-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(33, 199, 233, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 26px 50px -22px rgba(8, 127, 229, 0.75);
+}
+.stat-card:hover::before {
+  width: 56px;
+  height: 56px;
+}
+.stat-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 12px;
+  border-radius: 10px 4px 10px 4px;
+  color: var(--cyan);
+  background: rgba(33, 199, 233, 0.1);
+  border: 1px solid rgba(33, 199, 233, 0.35);
+}
+.stat-card strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.02rem, 1.35vw, 1.3rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: #fff;
+}
+.stat-card small {
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--ice-dim);
+}
+
+.scroll-cue {
+  right: auto;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  gap: 10px;
+  font-size: 0.64rem;
+}
+.scroll-cue-icon {
+  width: 32px;
+  height: 32px;
+}
+.hero-side-note {
+  display: none !important;
+}
+
+@media (max-width: 1100px) {
+  .hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .hero-content { gap: 28px; padding-block: 120px 56px; }
+  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat-card { padding: 14px 14px 12px; border-radius: 3px 20px 3px 20px; }
+  .scroll-cue { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stat-card, .stat-card::before { transition: none; }
+}
+
+/* ==========================================================================
+   Hero v3: exactly one screen, single set of accreditation cards
+   Scroll: smooth wheel scrolling + content sinking into the header
+   ========================================================================== */
+.hero-section {
+  height: 100svh;
+  min-height: 600px;
+}
+.hero-content {
+  gap: clamp(16px, 3vh, 32px);
+  padding-block: clamp(104px, 15vh, 150px) clamp(22px, 4.2vh, 44px);
+}
+.hero-copy h1 {
+  font-size: clamp(2.2rem, min(5.6vw, 8.8vh), 5.2rem);
+}
+.hero-subtitle {
+  margin-top: clamp(12px, 2.4vh, 22px);
+  font-size: clamp(1.05rem, min(1.8vw, 2.9vh), 1.5rem);
+}
+.hero-description {
+  margin-top: clamp(8px, 1.6vh, 14px);
+  font-size: clamp(0.9rem, 1.9vh, 1.02rem);
+}
+.hero-actions {
+  margin-top: clamp(16px, 3.4vh, 30px);
+}
+@media (max-height: 720px) {
+  .stat-icon {
+    display: none;
+  }
+  .stat-card {
+    padding: 14px 16px 12px;
+  }
+}
+@media (max-height: 640px) {
+  .hero-description {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .hero-section {
+    min-height: 100svh;
+  }
+  .hero-description,
+  .stat-icon,
+  .stat-card small {
+    display: none;
+  }
+  .stat-card {
+    padding: 14px 14px 12px;
+  }
+  .stat-card strong {
+    font-size: 0.98rem;
+  }
+}
+
+/* our own wheel easing replaces native smooth scrolling while it is active */
+html.smooth-scroll {
+  scroll-behavior: auto !important;
+}
+/* progressive blur band: content dissolves into the header zone */
+.header-sink {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 55;
+  height: 150px;
+  pointer-events: none;
+  opacity: 0;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-sink {
+    display: none;
+  }
+}
+
+/* glow line under the header, lit while content passes through the portal */
+.header-portal {
+  position: fixed;
+  left: 50%;
+  top: 94px;
+  z-index: 56;
+  width: min(72vw, 980px);
+  height: 2px;
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--lime), var(--violet), transparent);
+  box-shadow: 0 0 22px 2px rgba(33, 199, 233, 0.45);
+  transition: opacity 0.35s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-portal {
+    display: none;
+  }
+}
+
+/* directional reveals (cards enter from the left, right or below), removed again after the entrance */
+[data-rv] {
+  opacity: 0;
+  transform: translate3d(var(--rx, 0px), var(--ry, 32px), 0) scale(var(--rs, 1));
+  transition:
+    opacity 0.8s var(--ease) var(--rd, 0s),
+    transform 0.95s var(--ease) var(--rd, 0s);
+  will-change: transform, opacity;
+}
+[data-rv].rv-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-rv] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* depth stack on the home page: sections pin while the next one slides over and pushes them back */
+.stack-layer {
+  border-radius: 30px 30px 0 0;
+}
+.stack-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  border-radius: inherit;
+  background: #050810;
+  opacity: 0;
+  pointer-events: none;
+}

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { SiteLayout } from "../components/site-layout";
 import { CoverageExplorer } from "../components/coverage-explorer";
+import { LegacyExperience } from "../components/legacy-experience";
 import { Eyebrow, PageHero, QuoteBand } from "../components/page-parts";
 import { COMPANY } from "../lib/site-data";
 
@@ -24,6 +25,10 @@ function CoveragePage() {
         lead="Manned guarding, stewards and key holding. All areas shown are currently available."
         crumbs={[{ label: "Coverage areas" }]}
       />
+      {/* London-to-Leeds scroll map, moved here from the home page (to be refined later) */}
+      <div className="hero-legacy">
+        <LegacyExperience />
+      </div>
       <section className="section page-section cx-section">
         <div className="shell">
           <CoverageExplorer />
