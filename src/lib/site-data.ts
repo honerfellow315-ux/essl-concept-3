@@ -44,10 +44,10 @@ export const COMPANY = {
 
 export const ACCREDITATIONS = [
   { name: "SIA Approved Contractor Scheme", note: "Door Supervision and Security Guarding", href: COMPANY.siaUrl },
-  { name: "ISO 9001", note: "Quality management", href: "https://esslondon.com/wp-content/uploads/2026/05/ESS-ISO-9001.pdf" },
-  { name: "SafeContractor", note: "Health and safety approved", href: "https://esslondon.com/wp-content/uploads/2026/05/ESS-Safe-Contractor-Certificate-Updated.pdf" },
-  { name: "ICO registered", note: "Data protection", href: "https://esslondon.com/wp-content/uploads/2026/05/ICO-CERTIFICATE-ESS-UPDATED.pdf" },
-  { name: "Social Value", note: "Certificate of Social Value", href: "https://esslondon.com/wp-content/uploads/2026/05/ESS-Certificate-of-Social-value.pdf" },
+  { name: "ISO 9001", note: "Quality management", href: "/certificates/essl-iso-9001.pdf" },
+  { name: "SafeContractor", note: "Health and safety approved", href: "/certificates/essl-safecontractor.pdf" },
+  { name: "ICO registered", note: "Data protection", href: "/certificates/essl-ico-registration.pdf" },
+  { name: "Social Value", note: "Certificate of Social Value", href: "/certificates/essl-social-value.pdf" },
 ] as const;
 
 export const TESTIMONIALS = [

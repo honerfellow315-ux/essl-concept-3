@@ -1,5 +1,27 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "bun install",
-  "buildCommand": "bun run build"
+  "buildCommand": "bun run build",
+  "redirects": [
+    {
+      "source": "/wp-content/uploads/2026/05/ESS-ISO-9001.pdf",
+      "destination": "/certificates/essl-iso-9001.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/ESS-Safe-Contractor-Certificate-Updated.pdf",
+      "destination": "/certificates/essl-safecontractor.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/ICO-CERTIFICATE-ESS-UPDATED.pdf",
+      "destination": "/certificates/essl-ico-registration.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/ESS-Certificate-of-Social-value.pdf",
+      "destination": "/certificates/essl-social-value.pdf",
+      "permanent": true
+    }
+  ]
 }
