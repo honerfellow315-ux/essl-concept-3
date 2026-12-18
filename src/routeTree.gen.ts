@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AboutUsRouteImport } from './routes/about-us'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ContactUsRouteImport } from './routes/contact-us'
 import { Route as CorporateSocialResponsibilityRouteImport } from './routes/corporate-social-responsibility'
 import { Route as CoverageRouteImport } from './routes/coverage'
@@ -21,6 +22,32 @@ import { Route as NewsRouteImport } from './routes/news'
 import { Route as PeopleRouteImport } from './routes/people'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAccreditationsRouteImport } from './routes/admin.accreditations'
+import { Route as AdminActivityRouteImport } from './routes/admin.activity'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
+import { Route as AdminBackupsRouteImport } from './routes/admin.backups'
+import { Route as AdminCoverageRouteImport } from './routes/admin.coverage'
+import { Route as AdminCsrRouteImport } from './routes/admin.csr'
+import { Route as AdminFaqsRouteImport } from './routes/admin.faqs'
+import { Route as AdminForgotPasswordRouteImport } from './routes/admin.forgot-password'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
+import { Route as AdminMediaRouteImport } from './routes/admin.media'
+import { Route as AdminPeopleRouteImport } from './routes/admin.people'
+import { Route as AdminRedirectsRouteImport } from './routes/admin.redirects'
+import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-password'
+import { Route as AdminSeoRouteImport } from './routes/admin.seo'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminEnquiriesIndexRouteImport } from './routes/admin.enquiries.index'
+import { Route as AdminEnquiriesIdRouteImport } from './routes/admin.enquiries.$id'
+import { Route as AdminNewsIndexRouteImport } from './routes/admin.news.index'
+import { Route as AdminNewsIdRouteImport } from './routes/admin.news.$id'
+import { Route as AdminPagesIndexRouteImport } from './routes/admin.pages.index'
+import { Route as AdminPagesSlugRouteImport } from './routes/admin.pages.$slug'
+import { Route as AdminServicesIndexRouteImport } from './routes/admin.services.index'
+import { Route as AdminServicesIdRouteImport } from './routes/admin.services.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,6 +62,11 @@ const SlugRoute = SlugRouteImport.update({
 const AboutUsRoute = AboutUsRouteImport.update({
   id: '/about-us',
   path: '/about-us',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactUsRoute = ContactUsRouteImport.update({
@@ -83,11 +115,142 @@ const ServicesRoute = ServicesRouteImport.update({
   path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAccreditationsRoute = AdminAccreditationsRouteImport.update({
+  id: '/accreditations',
+  path: '/accreditations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminActivityRoute = AdminActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBackupsRoute = AdminBackupsRouteImport.update({
+  id: '/backups',
+  path: '/backups',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCoverageRoute = AdminCoverageRouteImport.update({
+  id: '/coverage',
+  path: '/coverage',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCsrRoute = AdminCsrRouteImport.update({
+  id: '/csr',
+  path: '/csr',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFaqsRoute = AdminFaqsRouteImport.update({
+  id: '/faqs',
+  path: '/faqs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminForgotPasswordRoute = AdminForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMediaRoute = AdminMediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPeopleRoute = AdminPeopleRouteImport.update({
+  id: '/people',
+  path: '/people',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRedirectsRoute = AdminRedirectsRouteImport.update({
+  id: '/redirects',
+  path: '/redirects',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSeoRoute = AdminSeoRouteImport.update({
+  id: '/seo',
+  path: '/seo',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEnquiriesIndexRoute = AdminEnquiriesIndexRouteImport.update({
+  id: '/enquiries/',
+  path: '/enquiries/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEnquiriesIdRoute = AdminEnquiriesIdRouteImport.update({
+  id: '/enquiries/$id',
+  path: '/enquiries/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNewsIndexRoute = AdminNewsIndexRouteImport.update({
+  id: '/news/',
+  path: '/news/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNewsIdRoute = AdminNewsIdRouteImport.update({
+  id: '/news/$id',
+  path: '/news/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPagesIndexRoute = AdminPagesIndexRouteImport.update({
+  id: '/pages/',
+  path: '/pages/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPagesSlugRoute = AdminPagesSlugRouteImport.update({
+  id: '/pages/$slug',
+  path: '/pages/$slug',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminServicesIndexRoute = AdminServicesIndexRouteImport.update({
+  id: '/services/',
+  path: '/services/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminServicesIdRoute = AdminServicesIdRouteImport.update({
+  id: '/services/$id',
+  path: '/services/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/about-us': typeof AboutUsRoute
+  '/admin': typeof AdminRouteWithChildren
   '/contact-us': typeof ContactUsRoute
   '/corporate-social-responsibility': typeof CorporateSocialResponsibilityRoute
   '/coverage': typeof CoverageRoute
@@ -97,6 +260,32 @@ export interface FileRoutesByFullPath {
   '/people': typeof PeopleRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/services': typeof ServicesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/accreditations': typeof AdminAccreditationsRoute
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/backups': typeof AdminBackupsRoute
+  '/admin/coverage': typeof AdminCoverageRoute
+  '/admin/csr': typeof AdminCsrRoute
+  '/admin/faqs': typeof AdminFaqsRoute
+  '/admin/forgot-password': typeof AdminForgotPasswordRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/media': typeof AdminMediaRoute
+  '/admin/people': typeof AdminPeopleRoute
+  '/admin/redirects': typeof AdminRedirectsRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/admin/seo': typeof AdminSeoRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/enquiries/$id': typeof AdminEnquiriesIdRoute
+  '/admin/news/$id': typeof AdminNewsIdRoute
+  '/admin/pages/$slug': typeof AdminPagesSlugRoute
+  '/admin/services/$id': typeof AdminServicesIdRoute
+  '/admin/enquiries/': typeof AdminEnquiriesIndexRoute
+  '/admin/news/': typeof AdminNewsIndexRoute
+  '/admin/pages/': typeof AdminPagesIndexRoute
+  '/admin/services/': typeof AdminServicesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -111,12 +300,39 @@ export interface FileRoutesByTo {
   '/people': typeof PeopleRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/services': typeof ServicesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/accreditations': typeof AdminAccreditationsRoute
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/backups': typeof AdminBackupsRoute
+  '/admin/coverage': typeof AdminCoverageRoute
+  '/admin/csr': typeof AdminCsrRoute
+  '/admin/faqs': typeof AdminFaqsRoute
+  '/admin/forgot-password': typeof AdminForgotPasswordRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/media': typeof AdminMediaRoute
+  '/admin/people': typeof AdminPeopleRoute
+  '/admin/redirects': typeof AdminRedirectsRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/admin/seo': typeof AdminSeoRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/enquiries/$id': typeof AdminEnquiriesIdRoute
+  '/admin/news/$id': typeof AdminNewsIdRoute
+  '/admin/pages/$slug': typeof AdminPagesSlugRoute
+  '/admin/services/$id': typeof AdminServicesIdRoute
+  '/admin/enquiries': typeof AdminEnquiriesIndexRoute
+  '/admin/news': typeof AdminNewsIndexRoute
+  '/admin/pages': typeof AdminPagesIndexRoute
+  '/admin/services': typeof AdminServicesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/about-us': typeof AboutUsRoute
+  '/admin': typeof AdminRouteWithChildren
   '/contact-us': typeof ContactUsRoute
   '/corporate-social-responsibility': typeof CorporateSocialResponsibilityRoute
   '/coverage': typeof CoverageRoute
@@ -126,6 +342,32 @@ export interface FileRoutesById {
   '/people': typeof PeopleRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/services': typeof ServicesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/accreditations': typeof AdminAccreditationsRoute
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/backups': typeof AdminBackupsRoute
+  '/admin/coverage': typeof AdminCoverageRoute
+  '/admin/csr': typeof AdminCsrRoute
+  '/admin/faqs': typeof AdminFaqsRoute
+  '/admin/forgot-password': typeof AdminForgotPasswordRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/media': typeof AdminMediaRoute
+  '/admin/people': typeof AdminPeopleRoute
+  '/admin/redirects': typeof AdminRedirectsRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/admin/seo': typeof AdminSeoRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/enquiries/$id': typeof AdminEnquiriesIdRoute
+  '/admin/news/$id': typeof AdminNewsIdRoute
+  '/admin/pages/$slug': typeof AdminPagesSlugRoute
+  '/admin/services/$id': typeof AdminServicesIdRoute
+  '/admin/enquiries/': typeof AdminEnquiriesIndexRoute
+  '/admin/news/': typeof AdminNewsIndexRoute
+  '/admin/pages/': typeof AdminPagesIndexRoute
+  '/admin/services/': typeof AdminServicesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -133,6 +375,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$slug'
     | '/about-us'
+    | '/admin'
     | '/contact-us'
     | '/corporate-social-responsibility'
     | '/coverage'
@@ -142,6 +385,32 @@ export interface FileRouteTypes {
     | '/people'
     | '/privacy-policy'
     | '/services'
+    | '/sitemap.xml'
+    | '/admin/accreditations'
+    | '/admin/activity'
+    | '/admin/analytics'
+    | '/admin/backups'
+    | '/admin/coverage'
+    | '/admin/csr'
+    | '/admin/faqs'
+    | '/admin/forgot-password'
+    | '/admin/login'
+    | '/admin/media'
+    | '/admin/people'
+    | '/admin/redirects'
+    | '/admin/reset-password'
+    | '/admin/seo'
+    | '/admin/settings'
+    | '/admin/users'
+    | '/admin/'
+    | '/admin/enquiries/$id'
+    | '/admin/news/$id'
+    | '/admin/pages/$slug'
+    | '/admin/services/$id'
+    | '/admin/enquiries/'
+    | '/admin/news/'
+    | '/admin/pages/'
+    | '/admin/services/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -156,11 +425,38 @@ export interface FileRouteTypes {
     | '/people'
     | '/privacy-policy'
     | '/services'
+    | '/sitemap.xml'
+    | '/admin/accreditations'
+    | '/admin/activity'
+    | '/admin/analytics'
+    | '/admin/backups'
+    | '/admin/coverage'
+    | '/admin/csr'
+    | '/admin/faqs'
+    | '/admin/forgot-password'
+    | '/admin/login'
+    | '/admin/media'
+    | '/admin/people'
+    | '/admin/redirects'
+    | '/admin/reset-password'
+    | '/admin/seo'
+    | '/admin/settings'
+    | '/admin/users'
+    | '/admin'
+    | '/admin/enquiries/$id'
+    | '/admin/news/$id'
+    | '/admin/pages/$slug'
+    | '/admin/services/$id'
+    | '/admin/enquiries'
+    | '/admin/news'
+    | '/admin/pages'
+    | '/admin/services'
   id:
     | '__root__'
     | '/'
     | '/$slug'
     | '/about-us'
+    | '/admin'
     | '/contact-us'
     | '/corporate-social-responsibility'
     | '/coverage'
@@ -170,12 +466,39 @@ export interface FileRouteTypes {
     | '/people'
     | '/privacy-policy'
     | '/services'
+    | '/sitemap.xml'
+    | '/admin/accreditations'
+    | '/admin/activity'
+    | '/admin/analytics'
+    | '/admin/backups'
+    | '/admin/coverage'
+    | '/admin/csr'
+    | '/admin/faqs'
+    | '/admin/forgot-password'
+    | '/admin/login'
+    | '/admin/media'
+    | '/admin/people'
+    | '/admin/redirects'
+    | '/admin/reset-password'
+    | '/admin/seo'
+    | '/admin/settings'
+    | '/admin/users'
+    | '/admin/'
+    | '/admin/enquiries/$id'
+    | '/admin/news/$id'
+    | '/admin/pages/$slug'
+    | '/admin/services/$id'
+    | '/admin/enquiries/'
+    | '/admin/news/'
+    | '/admin/pages/'
+    | '/admin/services/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SlugRoute: typeof SlugRoute
   AboutUsRoute: typeof AboutUsRoute
+  AdminRoute: typeof AdminRouteWithChildren
   ContactUsRoute: typeof ContactUsRoute
   CorporateSocialResponsibilityRoute: typeof CorporateSocialResponsibilityRoute
   CoverageRoute: typeof CoverageRoute
@@ -185,6 +508,7 @@ export interface RootRouteChildren {
   PeopleRoute: typeof PeopleRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ServicesRoute: typeof ServicesRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -208,6 +532,13 @@ declare module '@tanstack/react-router' {
       path: '/about-us'
       fullPath: '/about-us'
       preLoaderRoute: typeof AboutUsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact-us': {
@@ -273,13 +604,254 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/accreditations': {
+      id: '/admin/accreditations'
+      path: '/accreditations'
+      fullPath: '/admin/accreditations'
+      preLoaderRoute: typeof AdminAccreditationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/activity': {
+      id: '/admin/activity'
+      path: '/activity'
+      fullPath: '/admin/activity'
+      preLoaderRoute: typeof AdminActivityRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/backups': {
+      id: '/admin/backups'
+      path: '/backups'
+      fullPath: '/admin/backups'
+      preLoaderRoute: typeof AdminBackupsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/coverage': {
+      id: '/admin/coverage'
+      path: '/coverage'
+      fullPath: '/admin/coverage'
+      preLoaderRoute: typeof AdminCoverageRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/csr': {
+      id: '/admin/csr'
+      path: '/csr'
+      fullPath: '/admin/csr'
+      preLoaderRoute: typeof AdminCsrRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/faqs': {
+      id: '/admin/faqs'
+      path: '/faqs'
+      fullPath: '/admin/faqs'
+      preLoaderRoute: typeof AdminFaqsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/forgot-password': {
+      id: '/admin/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/admin/forgot-password'
+      preLoaderRoute: typeof AdminForgotPasswordRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/media': {
+      id: '/admin/media'
+      path: '/media'
+      fullPath: '/admin/media'
+      preLoaderRoute: typeof AdminMediaRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/people': {
+      id: '/admin/people'
+      path: '/people'
+      fullPath: '/admin/people'
+      preLoaderRoute: typeof AdminPeopleRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/redirects': {
+      id: '/admin/redirects'
+      path: '/redirects'
+      fullPath: '/admin/redirects'
+      preLoaderRoute: typeof AdminRedirectsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/reset-password': {
+      id: '/admin/reset-password'
+      path: '/reset-password'
+      fullPath: '/admin/reset-password'
+      preLoaderRoute: typeof AdminResetPasswordRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/seo': {
+      id: '/admin/seo'
+      path: '/seo'
+      fullPath: '/admin/seo'
+      preLoaderRoute: typeof AdminSeoRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/enquiries/': {
+      id: '/admin/enquiries/'
+      path: '/enquiries'
+      fullPath: '/admin/enquiries/'
+      preLoaderRoute: typeof AdminEnquiriesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/enquiries/$id': {
+      id: '/admin/enquiries/$id'
+      path: '/enquiries/$id'
+      fullPath: '/admin/enquiries/$id'
+      preLoaderRoute: typeof AdminEnquiriesIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/news/': {
+      id: '/admin/news/'
+      path: '/news'
+      fullPath: '/admin/news/'
+      preLoaderRoute: typeof AdminNewsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/news/$id': {
+      id: '/admin/news/$id'
+      path: '/news/$id'
+      fullPath: '/admin/news/$id'
+      preLoaderRoute: typeof AdminNewsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pages/': {
+      id: '/admin/pages/'
+      path: '/pages'
+      fullPath: '/admin/pages/'
+      preLoaderRoute: typeof AdminPagesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pages/$slug': {
+      id: '/admin/pages/$slug'
+      path: '/pages/$slug'
+      fullPath: '/admin/pages/$slug'
+      preLoaderRoute: typeof AdminPagesSlugRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/services/': {
+      id: '/admin/services/'
+      path: '/services'
+      fullPath: '/admin/services/'
+      preLoaderRoute: typeof AdminServicesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/services/$id': {
+      id: '/admin/services/$id'
+      path: '/services/$id'
+      fullPath: '/admin/services/$id'
+      preLoaderRoute: typeof AdminServicesIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
+
+interface AdminRouteChildren {
+  AdminAccreditationsRoute: typeof AdminAccreditationsRoute
+  AdminActivityRoute: typeof AdminActivityRoute
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminBackupsRoute: typeof AdminBackupsRoute
+  AdminCoverageRoute: typeof AdminCoverageRoute
+  AdminCsrRoute: typeof AdminCsrRoute
+  AdminFaqsRoute: typeof AdminFaqsRoute
+  AdminForgotPasswordRoute: typeof AdminForgotPasswordRoute
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminMediaRoute: typeof AdminMediaRoute
+  AdminPeopleRoute: typeof AdminPeopleRoute
+  AdminRedirectsRoute: typeof AdminRedirectsRoute
+  AdminResetPasswordRoute: typeof AdminResetPasswordRoute
+  AdminSeoRoute: typeof AdminSeoRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminEnquiriesIdRoute: typeof AdminEnquiriesIdRoute
+  AdminNewsIdRoute: typeof AdminNewsIdRoute
+  AdminPagesSlugRoute: typeof AdminPagesSlugRoute
+  AdminServicesIdRoute: typeof AdminServicesIdRoute
+  AdminEnquiriesIndexRoute: typeof AdminEnquiriesIndexRoute
+  AdminNewsIndexRoute: typeof AdminNewsIndexRoute
+  AdminPagesIndexRoute: typeof AdminPagesIndexRoute
+  AdminServicesIndexRoute: typeof AdminServicesIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAccreditationsRoute: AdminAccreditationsRoute,
+  AdminActivityRoute: AdminActivityRoute,
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminBackupsRoute: AdminBackupsRoute,
+  AdminCoverageRoute: AdminCoverageRoute,
+  AdminCsrRoute: AdminCsrRoute,
+  AdminFaqsRoute: AdminFaqsRoute,
+  AdminForgotPasswordRoute: AdminForgotPasswordRoute,
+  AdminLoginRoute: AdminLoginRoute,
+  AdminMediaRoute: AdminMediaRoute,
+  AdminPeopleRoute: AdminPeopleRoute,
+  AdminRedirectsRoute: AdminRedirectsRoute,
+  AdminResetPasswordRoute: AdminResetPasswordRoute,
+  AdminSeoRoute: AdminSeoRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminEnquiriesIdRoute: AdminEnquiriesIdRoute,
+  AdminNewsIdRoute: AdminNewsIdRoute,
+  AdminPagesSlugRoute: AdminPagesSlugRoute,
+  AdminServicesIdRoute: AdminServicesIdRoute,
+  AdminEnquiriesIndexRoute: AdminEnquiriesIndexRoute,
+  AdminNewsIndexRoute: AdminNewsIndexRoute,
+  AdminPagesIndexRoute: AdminPagesIndexRoute,
+  AdminServicesIndexRoute: AdminServicesIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SlugRoute: SlugRoute,
   AboutUsRoute: AboutUsRoute,
+  AdminRoute: AdminRouteWithChildren,
   ContactUsRoute: ContactUsRoute,
   CorporateSocialResponsibilityRoute: CorporateSocialResponsibilityRoute,
   CoverageRoute: CoverageRoute,
@@ -289,6 +861,7 @@ const rootRouteChildren: RootRouteChildren = {
   PeopleRoute: PeopleRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ServicesRoute: ServicesRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

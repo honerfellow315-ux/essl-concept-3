@@ -20,8 +20,8 @@ export const Route = createFileRoute("/$slug")({
     return { service, article };
   },
   head: ({ loaderData }) => {
-    const title = loaderData?.service?.title ?? loaderData?.article?.title ?? "ESSL";
-    const description = loaderData?.service?.short ?? loaderData?.article?.excerpt ?? "";
+    const title = loaderData?.service?.seoTitle ?? loaderData?.article?.seoTitle ?? loaderData?.service?.title ?? loaderData?.article?.title ?? "ESSL";
+    const description = loaderData?.service?.seoDescription ?? loaderData?.article?.seoDescription ?? loaderData?.service?.short ?? loaderData?.article?.excerpt ?? "";
     return {
       meta: [
         { title: `${title} | ESSL` },

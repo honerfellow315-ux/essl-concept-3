@@ -69,6 +69,11 @@ export const TESTIMONIALS = [
   },
 ] as const;
 
+/** Filled from the CMS at request time (see src/lib/cms/public-content.ts). */
+export const CMS_FAQS: { question: string; answer: string }[] = [];
+export const CMS_CSR: { title: string; text: string; image: string }[] = [];
+export const CMS_PAGES: Record<string, Record<string, unknown>> = {};
+
 export type ServiceItem = {
   slug: string;
   title: string;
@@ -83,6 +88,8 @@ export type ServiceItem = {
   migrated: boolean;
   /** shown in the header dropdown and the footer */
   featured: boolean;
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 export const SERVICES: ServiceItem[] = [
@@ -283,6 +290,8 @@ export type NewsArticle = {
   title: string;
   date: string;
   excerpt: string;
+  seoTitle?: string;
+  seoDescription?: string;
   /** flat list of blocks: h = sub-heading, p = paragraph, ul = bullet list (term is the bold lead-in) */
   blocks: ArticleBlock[];
   image: string;

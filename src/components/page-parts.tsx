@@ -99,7 +99,7 @@ export function AccreditationStrip() {
         <h2 id="cert-title">Accreditations and certifications</h2>
         <ul className="cert-list">
           {ACCREDITATIONS.map((a) => {
-            const logo = Object.entries(CERT_LOGOS).find(([path]) => path.split("/").pop()?.split(".")[0] === a.logo)?.[1];
+            const logo = (a as { logoUrl?: string }).logoUrl || Object.entries(CERT_LOGOS).find(([path]) => path.split("/").pop()?.split(".")[0] === a.logo)?.[1];
             const body = (
               <>
                 <span className="cert-plate">{logo && <img src={logo} alt="" />}</span>

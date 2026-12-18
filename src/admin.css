@@ -1,0 +1,318 @@
+/* Admin panel styles. Everything is scoped to pages that render .adm-root. */
+
+/* Light theme for the page and for portals (dialogs, menus, toasts). */
+body:has(.adm-root) {
+  --primary: #101b3d;
+  --ring: #21c7e9;
+  background: #f4f6fb;
+  color: #0a1128;
+}
+/* Undo the public site's unlayered element rules so Tailwind utilities work. */
+body:has(.adm-root) :is(a, p, h1, h2, h3) {
+  color: revert-layer;
+  margin: revert-layer;
+}
+body:has(.adm-root) a.bg-primary {
+  color: var(--primary-foreground);
+}
+
+.adm-root {
+  min-height: 100vh;
+}
+.adm-center {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+/* Layout */
+.adm-layout {
+  display: flex;
+}
+.adm-sidebar {
+  position: sticky;
+  top: 0;
+  width: 15rem;
+  height: 100vh;
+  flex-shrink: 0;
+  overflow-y: auto;
+  background: #0a1128;
+}
+.adm-root .adm-menu {
+  display: none;
+}
+.adm-main {
+  flex: 1;
+  min-width: 0;
+}
+.adm-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  background: #fff;
+  border-bottom: 1px solid #e3e7f0;
+}
+.adm-user {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+.adm-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adm-page {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+/* Sidebar */
+body .adm-drawer {
+  width: 16rem;
+  padding: 0;
+  overflow-y: auto;
+  background: #0a1128;
+  color: #fff;
+  border: 0;
+}
+.adm-nav {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 0.75rem;
+  color: #c6cde0;
+}
+.adm-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.5rem;
+  color: #fff;
+  font: 700 1.05rem var(--font-display);
+}
+.adm-brand svg {
+  color: #21c7e9;
+}
+.adm-nav-group {
+  display: grid;
+  gap: 0.125rem;
+}
+.adm-nav .adm-nav-title {
+  margin: 0;
+  padding: 0 0.625rem 0.25rem;
+  font-size: 0.75rem;
+  color: #8590b0;
+}
+.adm-nav .adm-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.45rem 0.625rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  color: inherit;
+}
+.adm-nav-link svg {
+  width: 1rem;
+  height: 1rem;
+}
+.adm-nav .adm-nav-link:hover {
+  background: #101b3d;
+  color: #fff;
+}
+.adm-nav .adm-nav-link.adm-active {
+  background: #101b3d;
+  color: #fff;
+  box-shadow: inset 3px 0 #21c7e9;
+}
+
+/* Page building blocks */
+.adm-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.adm-root .adm-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #101b3d;
+}
+.adm-card {
+  background: #fff;
+  border: 1px solid #e3e7f0;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  min-width: 0;
+}
+.adm-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+.adm-form-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.adm-field {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  align-content: start;
+}
+.adm-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.adm-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+.adm-table-wrap {
+  padding: 0;
+  overflow-x: auto;
+}
+.adm-preview {
+  max-height: 10rem;
+  max-width: 100%;
+  object-fit: contain;
+  border: 1px solid #e3e7f0;
+  border-radius: 0.5rem;
+}
+
+/* Badges */
+.adm-badge {
+  display: inline-flex;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #e8ebf3;
+  color: #101b3d;
+}
+.adm-badge-new {
+  background: #dcf6fb;
+  color: #075e70;
+}
+.adm-badge-in_progress,
+.adm-badge-draft {
+  background: #fdf0d2;
+  color: #7a4d00;
+}
+.adm-badge-contacted {
+  background: #e6e4fb;
+  color: #3b2f8f;
+}
+.adm-badge-completed,
+.adm-badge-published,
+.adm-badge-active {
+  background: #ddf3e4;
+  color: #14632f;
+}
+.adm-badge-disabled {
+  background: #fbe3e3;
+  color: #8f1d1d;
+}
+
+/* Rich text */
+.adm-editor {
+  border: 1px solid #e3e7f0;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+.adm-editor:focus-within {
+  border-color: #21c7e9;
+}
+.adm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border-bottom: 1px solid #e3e7f0;
+}
+.adm-editor-body {
+  min-height: 10rem;
+  padding: 0.75rem 1rem;
+  outline: none;
+}
+.adm-editor-body > * + * {
+  margin-top: 0.75rem;
+}
+.adm-editor-body h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.adm-editor-body h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.adm-editor-body ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.adm-editor-body ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+.adm-editor-body a {
+  text-decoration: underline;
+}
+
+/* Search preview */
+.adm-serp {
+  display: grid;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+.adm-serp-url {
+  font-size: 0.8rem;
+  color: #4d5156;
+}
+.adm-serp-title {
+  font-size: 1.125rem;
+  color: #1a0dab;
+}
+
+@media (max-width: 900px) {
+  .adm-sidebar {
+    display: none;
+  }
+  .adm-root .adm-menu {
+    display: inline-flex;
+  }
+  .adm-page {
+    padding: 1rem;
+  }
+  .adm-email,
+  .adm-hide-sm {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .adm-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

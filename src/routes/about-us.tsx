@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { SiteLayout } from "../components/site-layout";
 import { AccreditationStrip, PageHero, QuoteBand, Reveal } from "../components/page-parts";
-import { COMPANY, YEARS_OF_EXPERIENCE } from "../lib/site-data";
+import { CMS_PAGES, COMPANY, YEARS_OF_EXPERIENCE } from "../lib/site-data";
 import { aboutCompanyImage, aboutDetailImage, aboutTeamImage, commercialImage, founderImage } from "../lib/images";
 
 export const Route = createFileRoute("/about-us")({
@@ -43,7 +43,22 @@ const REASONS = [
   ["Client application", "Schedules, book-on/off, patrol logs and timesheets in your pocket."],
 ];
 
+const asStr = (v: unknown, d: string) => (typeof v === "string" && v.trim() ? v : d);
+const asList = (v: unknown, d: string[]) => {
+  const l = Array.isArray(v) ? v.map(String).filter((x) => x.trim()) : [];
+  return l.length ? l : d;
+};
+const withYears = (t: string) => t.replace("{years}", String(YEARS_OF_EXPERIENCE));
+
 function AboutPage() {
+  // Text edited in the admin panel (Pages > About us) wins; built-in text is the fallback.
+  const cms = (CMS_PAGES["about-us"] ?? {}) as Record<string, any>;
+  const founderCms = (cms.founder ?? {}) as Record<string, unknown>;
+  const founderParas = asList(founderCms.paragraphs, FOUNDER_STORY);
+  const founderPhoto = asStr(founderCms.photo, founderImage.url);
+  const founderName = asStr(founderCms.name, "Michael Andreou");
+  const purposeCms = Array.isArray(cms.purpose) ? (cms.purpose as { title?: string; text?: string }[]).filter((p) => p?.title && p?.text).map((p) => [p.title!, p.text!]) : [];
+  const purpose = purposeCms.length ? purposeCms : PURPOSE;
   return (
     <SiteLayout>
       <PageHero
@@ -90,17 +105,17 @@ function AboutPage() {
         <div className="shell ab-founder">
           <Reveal>
             <figure className="ab-founder-photo">
-              <img src={founderImage.url} alt="Michael Andreou, founder of ESSL" loading="lazy" />
+              <img src={founderPhoto} alt={`${founderName}, founder of ESSL`} loading="lazy" />
               <figcaption>
-                <strong>Michael Andreou</strong>
+                <strong>{founderName}</strong>
                 <span>Founder, ESSL</span>
               </figcaption>
             </figure>
           </Reveal>
           <Reveal className="ab-founder-copy" delay={0.1}>
-            <span className="ab-founder-eyebrow">Our founder</span>
-            <h2>A career built in security</h2>
-            {FOUNDER_STORY.map((para) => (
+            <span className="ab-founder-eyebrow">{asStr(founderCms.eyebrow, "Our founder")}</span>
+            <h2>{asStr(founderCms.heading, "A career built in security")}</h2>
+            {founderParas.map((para) => (
               <p key={para}>{para}</p>
             ))}
           </Reveal>
@@ -111,7 +126,7 @@ function AboutPage() {
         <div className="shell ab-split">
           <h2 className="ab-sticky">What we work towards</h2>
           <div>
-            {PURPOSE.map(([t, d]) => (
+            {purpose.map(([t, d]) => (
               <div key={t} className="ab-row">
                 <h3>{t}</h3>
                 <p>{d}</p>

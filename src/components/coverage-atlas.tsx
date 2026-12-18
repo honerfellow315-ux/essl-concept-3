@@ -9,8 +9,8 @@ import type { Pose, UkScene } from "../lib/uk-scene";
 
 type Layer = "all" | "key";
 
-const CODES = Object.keys(AREAS).filter((c) => AREAS[c]!.r);
-const KEY_TOTAL = CODES.filter((c) => AREAS[c]!.k).length;
+// Covered areas are read at render time so changes made in the admin panel show up without a rebuild.
+const codesNow = () => Object.keys(AREAS).filter((c) => AREAS[c]!.r);
 const REGIONS = Object.keys(REGION_COUNTS).reverse(); // London first
 const HOME: Pose = { x: 285, y: 405, zoom: 1.02, tilt: 32, yaw: 0 };
 
@@ -43,6 +43,8 @@ function poseFor(codes: string[]): Pose {
 }
 
 export function CoverageAtlas({ live, onReplay }: { live: boolean; onReplay: () => void }) {
+  const CODES = codesNow();
+  const KEY_TOTAL = CODES.filter((c) => AREAS[c]!.k).length;
   const [layer, setLayer] = useState<Layer>("all");
   const [query, setQuery] = useState("");
   const [area, setArea] = useState<string | null>(null);
@@ -259,6 +261,7 @@ function Map3D({
   onReset: () => void;
   onReplay: () => void;
 }) {
+  const CODES = codesNow();
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);

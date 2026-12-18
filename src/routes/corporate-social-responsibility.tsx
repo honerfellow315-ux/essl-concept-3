@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { SiteLayout } from "../components/site-layout";
 import { Eyebrow, PageHero, QuoteBand, Reveal } from "../components/page-parts";
-import { ACCREDITATIONS } from "../lib/site-data";
+import { ACCREDITATIONS, CMS_CSR } from "../lib/site-data";
 import { aboutDetailImage } from "../lib/images";
 
 export const Route = createFileRoute("/corporate-social-responsibility")({
@@ -52,7 +52,7 @@ function Page() {
         <div className="shell">
           <Eyebrow>Our commitments</Eyebrow>
           <div className="card-grid two">
-            {PILLARS.map((p, i) => (
+            {(CMS_CSR.length ? CMS_CSR : PILLARS).map((p, i) => (
               <Reveal key={p.title} className="info-card csr-card" delay={i * 0.06}>
                 <img src={p.image} alt={p.title} loading="lazy" />
                 <h3>{p.title}</h3>
