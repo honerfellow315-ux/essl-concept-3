@@ -519,13 +519,13 @@ function HomePage() {
               </div>
             </dl>
             <div className="about-bottom">
-              <a className="call-card" href="tel:03333050977">
+              <a className="call-card" href="tel:+447719194293">
                 <i className="call-badge">
                   <Phone size={20} />
                 </i>
                 <span className="call-text">
                   <small>Call directly 24/7</small>
-                  <strong>0333 305 0977</strong>
+                  <strong>+44 7719 194293</strong>
                 </span>
                 <ArrowUpRight className="call-arrow" size={18} />
               </a>
@@ -1050,7 +1050,7 @@ function HomePage() {
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
             >
-              <a className="button button-primary" href="tel:03333050012">
+              <a className="button button-primary" href="tel:+447719194293">
                 Quote now <ArrowUpRight size={15} />
               </a>
               <a className="button button-glass" href="mailto:info@esslondon.co.uk">
@@ -1068,13 +1068,13 @@ function HomePage() {
             <span className="contact-panel-kicker">
               <span className="live-dot" /> Control room open 24/7
             </span>
-            <a className="contact-row contact-row-primary" href="tel:03333050012">
+            <a className="contact-row contact-row-primary" href="tel:+447719194293">
               <i className="contact-row-icon">
                 <Phone size={18} />
               </i>
               <span>
                 <small>Call our team</small>
-                <strong>0333 305 0012</strong>
+                <strong>+44 7719 194293</strong>
               </span>
               <ArrowUpRight className="contact-row-arrow" size={18} />
             </a>

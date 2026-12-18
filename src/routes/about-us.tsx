@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "../components/site-layout";
 import { AccreditationStrip, PageHero, QuoteBand, Reveal } from "../components/page-parts";
 import { COMPANY, YEARS_OF_EXPERIENCE } from "../lib/site-data";
-import { aboutCompanyImage, aboutDetailImage, aboutTeamImage, commercialImage } from "../lib/images";
+import { aboutCompanyImage, aboutDetailImage, aboutTeamImage, commercialImage, founderImage } from "../lib/images";
 
 export const Route = createFileRoute("/about-us")({
   head: () => ({
@@ -21,6 +21,14 @@ const PURPOSE = [
   ["Our mission", "At ESSL, our mission is to deliver innovative and dependable security solutions that protect people, property, and peace of mind. We are dedicated to excellence, continual improvement, and earning the trust of our clients through integrity and performance."],
   ["Our vision", "To be a leading force in the security industry by setting new standards in reliability, technology, and customer satisfaction. ESSL envisions a safer environment for all, driven by smart solutions and trusted service."],
   ["Our goal", "To consistently provide reliable, tailored, and forward-thinking security services that meet evolving challenges. We strive to safeguard communities and businesses while building lasting partnerships based on trust and results."],
+];
+
+const FOUNDER_STORY = [
+  "Michael Andreou established European Security Services London Ltd in 2003.",
+  "With over 25 years of experience before founding the business, Michael\u2019s passion and expertise have always been within the security sector.",
+  "With a reputable name in the West End of London, ESSL grew steadily across the capital and then into the home counties.",
+  "After serving countless clients and supporting many businesses over the years, a decision was made to open a second office in Leeds. This has rapidly accelerated growth and created a support network across the country.",
+  "Significant investment in technology is a testament to Michael\u2019s commitment to the business.",
 ];
 
 const COMMITMENT = [
@@ -75,6 +83,27 @@ function AboutPage() {
               and technology to support our services.
             </figcaption>
           </figure>
+        </div>
+      </section>
+
+      <section className="section page-section ab-founder-section">
+        <div className="shell ab-founder">
+          <Reveal>
+            <figure className="ab-founder-photo">
+              <img src={founderImage.url} alt="Michael Andreou, founder of ESSL" loading="lazy" />
+              <figcaption>
+                <strong>Michael Andreou</strong>
+                <span>Founder, ESSL</span>
+              </figcaption>
+            </figure>
+          </Reveal>
+          <Reveal className="ab-founder-copy" delay={0.1}>
+            <span className="ab-founder-eyebrow">Our founder</span>
+            <h2>A career built in security</h2>
+            {FOUNDER_STORY.map((para) => (
+              <p key={para}>{para}</p>
+            ))}
+          </Reveal>
         </div>
       </section>
 

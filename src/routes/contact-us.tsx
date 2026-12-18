@@ -10,7 +10,7 @@ export const Route = createFileRoute("/contact-us")({
   head: () => ({
     meta: [
       { title: "Contact Us & Request a Quote | ESSL" },
-      { name: "description", content: "Request a free, no-obligation security quote from ESSL, or call 0333 305 0012. Offices in Leeds and London." },
+      { name: "description", content: "Request a free, no-obligation security quote from ESSL, or call +44 7719 194293. Offices in Leeds and London." },
     ],
   }),
   component: ContactPage,
