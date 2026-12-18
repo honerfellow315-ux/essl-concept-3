@@ -1,29 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
+import { pageSeoMeta } from "../lib/cms/page-seo";
 import { SiteLayout } from "../components/site-layout";
 import { PageHero, QuoteBand, Reveal } from "../components/page-parts";
 import { NEWS } from "../lib/site-data";
 import { insightsImage } from "../lib/images";
+import { emTitle, getPage, items, strList, txt } from "../lib/cms/page-content";
 
 export const Route = createFileRoute("/news")({
-  head: () => ({
-    meta: [
-      { title: "News & Insights | ESSL" },
-      { name: "description", content: "News and insights from European Security Services (London) Limited." },
-    ],
-  }),
+  head: () => ({ meta: pageSeoMeta("news") }),
   component: NewsPage,
 });
 
 function NewsPage() {
+  const c = getPage("news");
   return (
     <SiteLayout>
       <PageHero
-        eyebrow="News & insights"
-        title={<>Security, <em>considered.</em></>}
-        lead="Guidance and updates from the ESSL team."
-        image={insightsImage.url}
+        eyebrow={txt(c.hero.eyebrow)}
+        title={emTitle(c.hero.title, c.hero.titleEm)}
+        lead={txt(c.hero.lead) || undefined}
+        image={txt(c.hero.image, insightsImage.url)}
         crumbs={[{ label: "News" }]}
       />
       <section className="section page-section">

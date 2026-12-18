@@ -4,7 +4,8 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronDown, Facebook, Instagram, Linkedin, Mail, Phone, Twitter, X } from "lucide-react";
 
 import { orbitSymbol, logoWhite, anniversaryEmblem } from "../lib/images";
-import { COMPANY, MAIN_NAV, SERVICES } from "../lib/site-data";
+import { CMS_FOOTER, CMS_SOCIAL, COMPANY, MAIN_NAV, SERVICES } from "../lib/site-data";
+import { CmsLink } from "../lib/cms/page-content";
 import { ScrollEffects } from "./scroll-effects";
 import { DepthCards } from "./depth-cards";
 
@@ -30,12 +31,57 @@ function WhatsAppIcon({ size = 17 }: { size?: number }) {
   );
 }
 
-const SOCIALS = [
-  { label: "LinkedIn", href: "#", Icon: Linkedin },
-  { label: "Facebook", href: "#", Icon: Facebook },
-  { label: "Instagram", href: "#", Icon: Instagram },
-  { label: "X (Twitter)", href: "#", Icon: Twitter },
+const SOCIAL_ICONS = [
+  { key: "linkedin", label: "LinkedIn", Icon: Linkedin },
+  { key: "facebook", label: "Facebook", Icon: Facebook },
+  { key: "instagram", label: "Instagram", Icon: Instagram },
+  { key: "x", label: "X (Twitter)", Icon: Twitter },
 ];
+
+/** Social icons: the links saved in Settings > Social links (empty ones are hidden), or built-in placeholders. */
+function socialLinks() {
+  const configured = Object.keys(CMS_SOCIAL).length > 0;
+  return SOCIAL_ICONS.map(({ key, label, Icon }) => ({ label, Icon, href: configured ? (CMS_SOCIAL[key] ?? "") : "#" })).filter(
+    (s) => s.href,
+  );
+}
+
+const DEFAULT_FOOTER_COLUMNS = [
+  {
+    title: "Company",
+    links: [
+      { label: "About ESSL", to: "/about-us" },
+      { label: "People", to: "/people" },
+      { label: "Coverage areas", to: "/coverage" },
+      { label: "Innovation", to: "/innovation" },
+      { label: "Impact", to: "/impact" },
+      { label: "News", to: "/news" },
+    ],
+  },
+  {
+    title: "Useful links",
+    links: [
+      { label: "Request a quote", to: "/contact-us" },
+      { label: "Register as Staff", to: COMPANY.staffRegisterUrl },
+      { label: "SIA approved register", to: COMPANY.siaUrl },
+      { label: "Social responsibility", to: "/corporate-social-responsibility" },
+      { label: "Privacy policy", to: "/privacy-policy" },
+    ],
+  },
+];
+
+function FooterColumn({ column }: { column: { title: string; links: { label: string; to: string }[] } }) {
+  return (
+    <nav className="footer-column" aria-label={column.title}>
+      <span className="footer-label">{column.title}</span>
+      {column.links.map((l) => (
+        <CmsLink key={`${l.label}-${l.to}`} href={l.to}>
+          {l.label}
+        </CmsLink>
+      ))}
+    </nav>
+  );
+}
 
 function AppPortal({ name, apps }: { name: string; apps: { ios: string; android: string } }) {
   return (
@@ -61,6 +107,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const { pathname } = useLocation();
+  const footerColumns = CMS_FOOTER.columns.length ? CMS_FOOTER.columns : DEFAULT_FOOTER_COLUMNS;
   // 0 at the top of the page, 1 at the bottom; drives the light around the header
   const { scrollYProgress } = useScroll();
 
@@ -247,7 +294,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   <img src={anniversaryEmblem.url} alt="ESSL 24 years emblem" width="160" height="160" loading="lazy" />
                   <span>Est. 2003</span>
                   <div className="footer-socials">
-                    {SOCIALS.map(({ label, href, Icon }) => (
+                    {socialLinks().map(({ label, href, Icon }) => (
                       <a
                         key={label}
                         href={href}
@@ -260,15 +307,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                     ))}
                   </div>
                 </div>
-                <nav className="footer-column" aria-label="Company">
-                  <span className="footer-label">Company</span>
-                  <Link to="/about-us">About ESSL</Link>
-                  <Link to="/people">People</Link>
-                  <Link to="/coverage">Coverage areas</Link>
-                  <Link to="/innovation">Innovation</Link>
-                  <Link to="/impact">Impact</Link>
-                  <Link to="/news">News</Link>
-                </nav>
+                <FooterColumn column={footerColumns[0]} />
                 <nav className="footer-column" aria-label="Services">
                   <span className="footer-label">Services</span>
                   {SERVICES.filter((s) => s.featured)
@@ -280,14 +319,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                     ))}
                   <Link to="/services">All services</Link>
                 </nav>
-                <nav className="footer-column" aria-label="Useful links">
-                  <span className="footer-label">Useful links</span>
-                  <Link to="/contact-us">Request a quote</Link>
-                  <a href={COMPANY.staffRegisterUrl} target="_blank" rel="noreferrer">Register as Staff</a>
-                  <a href={COMPANY.siaUrl} target="_blank" rel="noreferrer">SIA approved register</a>
-                  <Link to="/corporate-social-responsibility">Social responsibility</Link>
-                  <Link to="/privacy-policy">Privacy policy</Link>
-                </nav>
+                {footerColumns.slice(1).map((col) => (
+                  <FooterColumn key={col.title} column={col} />
+                ))}
                 <div className="footer-column footer-contact">
                   <span className="footer-label">Contact</span>
                   <a className="footer-line" href={COMPANY.phoneHref}>
@@ -320,7 +354,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   </span>
                 </Link>
                 <span>
-                  © 2027 {COMPANY.name} · Company Reg. {COMPANY.reg} · VAT {COMPANY.vat}
+                  {CMS_FOOTER.legal || `© 2027 ${COMPANY.name} · Company Reg. ${COMPANY.reg} · VAT ${COMPANY.vat}`}
                 </span>
                 <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
                   Back to top <ArrowUpRight size={13} />

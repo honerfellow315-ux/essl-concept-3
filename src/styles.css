@@ -8936,3 +8936,21 @@ html {
   .ab-founder { grid-template-columns: minmax(0, 1fr); }
   .ab-founder-photo { max-width: 100%; }
 }
+
+/* team profiles on the People page (managed in Admin > People) */
+.people-card img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 16px;
+  margin-bottom: 18px;
+}
+.people-card small {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--blue);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

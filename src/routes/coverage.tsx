@@ -1,27 +1,21 @@
 import { useCallback, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 
+import { pageSeoMeta } from "../lib/cms/page-seo";
 import { SiteLayout } from "../components/site-layout";
 import { CoverageAtlas } from "../components/coverage-atlas";
 import { CoverageIntro } from "../components/coverage-intro";
 import { QuoteBand } from "../components/page-parts";
 import { COMPANY } from "../lib/site-data";
+import { getPage, txt } from "../lib/cms/page-content";
 
 export const Route = createFileRoute("/coverage")({
-  head: () => ({
-    meta: [
-      { title: "Coverage Areas | ESSL" },
-      {
-        name: "description",
-        content:
-          "ESSL covers 77 UK postcode areas for manned guarding and stewards, and 58 for key holding, from London to Leeds and across the UK. Check your site postcode.",
-      },
-    ],
-  }),
+  head: () => ({ meta: pageSeoMeta("coverage") }),
   component: CoveragePage,
 });
 
 function CoveragePage() {
+  const c = getPage("coverage");
   // the opening flight plays on every visit to this page, and again on request
   const [intro, setIntro] = useState(true);
   const [live, setLive] = useState(false);
@@ -49,7 +43,7 @@ function CoveragePage() {
             ))}
           </div>
         </section>
-        <QuoteBand title="Check availability for your site" />
+        <QuoteBand title={txt(c.ctaTitle, "Check availability for your site")} />
       </SiteLayout>
     </>
   );

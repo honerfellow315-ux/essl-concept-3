@@ -232,7 +232,7 @@ const defs: Def[] = [
   {
     slug: "home",
     label: "Homepage",
-    description: "Hero, about, services intro, principles, app features, industries, testimonials, call to action and FAQ intro.",
+    description: "Hero, about, services intro, principles, app features, industries, call to action and FAQ intro.",
     publicPath: "/",
     defaultTitle: "Homepage",
     defaultSeoTitle: "ESSL Atelier — Professional Security, Considered.",
@@ -308,13 +308,6 @@ const defs: Def[] = [
         t("title", "Heading"),
         t("titleEm", "Highlighted ending"),
       ]),
-      rep(
-        "testimonials",
-        "Testimonials",
-        "Testimonial",
-        [t("name", "Name", { required: true }), t("role", "Role"), ta("quote", "Quote", { rows: 4 })],
-        { titleField: "name" },
-      ),
       grp("details", "“The details matter” section", [
         t("eyebrow", "Eyebrow label"),
         t("title", "Heading"),
@@ -375,7 +368,7 @@ const defs: Def[] = [
         eyebrow: "Who we are",
         title: "Protecting homes,",
         titleEm: "businesses and peace.",
-        lead: "ESSL is a trusted name in security across London and beyond. With 24 years of industry expertise, we are committed to delivering tailored security solutions not only within London but also in surrounding regions including Leeds, Bradford, Darlington, Newcastle, Middlesbrough, Hull, York, and more.",
+        lead: "ESSL is a trusted name in security across London and beyond. With {years} years of industry expertise, we are committed to delivering tailored security solutions not only within London but also in surrounding regions including Leeds, Bradford, Darlington, Newcastle, Middlesbrough, Hull, York, and more.",
         body: "From the bustling streets of Central London to the quiet surroundings of Hyde Park, our experienced team ensures safety with professionalism and precision. At ESSL, our mission is to provide peace of mind through dependable, responsive, and high-quality security services.",
         facts: [
           { term: "Founded", value: "2003" },
@@ -445,20 +438,6 @@ const defs: Def[] = [
         title: "Perspectives on",
         titleEm: "professional security.",
       },
-      testimonials: [
-        {
-          name: "John",
-          role: "Site Manager",
-          quote:
-            "ESSL provided security guarding for our construction project, and they were excellent from start to finish: competitive pricing, punctual guards, clear reporting, and seamless invoicing. Their control team was proactive and supported us throughout. Highly recommended.",
-        },
-        {
-          name: "Ben",
-          role: "Contract Manager",
-          quote:
-            "We have been using manned guarding services from ESSL and have always found them reliable and quick to respond, no matter the time or day.",
-        },
-      ],
       details: {
         eyebrow: "The details matter",
         title: "Dependable solutions.",
@@ -563,7 +542,7 @@ const defs: Def[] = [
         imageAlt: "",
       },
       story: {
-        title: "Built on 24 years of security experience",
+        title: "Built on {years} years of security experience",
         lead: "ESSL was founded to provide specialist security services tailored to ensure the safety of people and property.",
         paragraphs: [
           "ESSL is committed to delivering tailored security solutions not only within London but also in surrounding regions including Leeds, Bradford, Darlington, Newcastle, Middlesbrough, Hull, York and more.",
@@ -616,7 +595,7 @@ const defs: Def[] = [
       reasons: {
         heading: "Why choose ESSL",
         items: [
-          { title: "Founded in 2003", text: "24 years of professional protection." },
+          { title: "Founded in 2003", text: "{years} years of professional protection." },
           { title: "Nationwide coverage", text: "Postcode-area coverage across the UK, from London to Leeds and beyond." },
           { title: "24/7 support", text: "Our control room and operations team work around the clock." },
           { title: "Client application", text: "Schedules, book-on/off, patrol logs and timesheets in your pocket." },

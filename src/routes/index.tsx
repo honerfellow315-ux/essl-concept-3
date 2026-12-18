@@ -28,220 +28,36 @@ import {
 } from "lucide-react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
+import { pageSeoMeta } from "../lib/cms/page-seo";
 import { SiteLayout } from "../components/site-layout";
 
 import { YearsIntro } from "../components/years-intro";
 
 import {
   heroImage,
-  mannedGuardingImage,
   aboutCompanyImage,
   aboutTeamImage,
   insightsImage,
   commercialImage,
   industryCommercialImage,
-  industryConstructionImage,
-  industryEventsImage,
-  industryRetailImage,
-  industryResidentialImage,
-  industryHospitalityImage,
   orbitSymbol,
-  constructionImage,
-  eventsImage,
-  facilitiesImage,
-  retailImage,
-  doorsImage,
   patrolImage,
 } from "../lib/images";
-import { CMS_FAQS, COMPANY, YEARS_OF_EXPERIENCE } from "../lib/site-data";
+import { CMS_FAQS, COMPANY, NEWS, SERVICES } from "../lib/site-data";
+import { CmsLink, emTitleBreak, getPage, items, strList, txt } from "../lib/cms/page-content";
 import { CoverageShowcase } from "../components/coverage-showcase";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "ESSL Atelier — Professional Security, Considered." },
-      {
-        name: "description",
-        content:
-          "Professional security services built around experience, accountability and a commitment to protecting businesses, properties and people across the United Kingdom.",
-      },
-      { property: "og:title", content: "ESSL Atelier — Professional Security, Considered." },
-      {
-        property: "og:description",
-        content: "Professional protection across the UK, shaped around your space and people.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => ({ meta: pageSeoMeta("home") }),
   component: HomePage,
 });
 
-const services = [
-  {
-    id: "01",
-    slug: "manned-guarding",
-    title: "Manned Guarding",
-    description:
-      "Trained security officers providing protection for your premises. Ideal for commercial and residential needs.",
-    image: mannedGuardingImage.url,
-    alt: "Security professional in a contemporary London commercial atrium",
-    icon: ShieldCheck,
-    variant: "wide",
-  },
-  {
-    id: "02",
-    slug: "construction-security",
-    title: "Construction Sites & Buildings",
-    description: "Protecting valuable equipment, materials, and people across active sites.",
-    image: constructionImage.url,
-    alt: "Security officer at a London construction site",
-    icon: HardHat,
-    variant: "standard",
-  },
-  {
-    id: "03",
-    slug: "event-security",
-    title: "Event Security",
-    description: "Ensuring safety and control for events of all sizes.",
-    image: eventsImage.url,
-    alt: "Event security professional welcoming guests at a London venue",
-    icon: CalendarDays,
-    variant: "standard",
-  },
-  {
-    id: "04",
-    slug: "door-supervisor",
-    title: "Door Supervisor",
-    description:
-      "Professional door supervisors ensuring safety, access control, and a welcoming environment for your venue.",
-    image: doorsImage.url,
-    alt: "Door supervisor welcoming guests outside a London venue",
-    icon: Users,
-    variant: "standard",
-  },
-  {
-    id: "05",
-    slug: "facilities-maintenance",
-    title: "Facilities Maintenance",
-    description: "Reactive and planned maintenance services from certified professionals.",
-    image: facilitiesImage.url,
-    alt: "Facilities professional checking a commercial building control panel",
-    icon: Wrench,
-    variant: "standard",
-  },
-  {
-    id: "06",
-    slug: "retail-security",
-    title: "Retail Security",
-    description: "At ESSL, we understand the fast-paced, high-risk nature of the retail sector.",
-    image: retailImage.url,
-    alt: "Security professional in a refined retail environment",
-    icon: ShoppingBag,
-    variant: "standard",
-  },
-  {
-    id: "07",
-    slug: "mobile-patrols",
-    title: "Mobile Patrols",
-    description: "Consistent patrols—both scheduled and random—ensuring full incident reporting.",
-    image: insightsImage.url,
-    alt: "Patrol officer scanning a checkpoint tag on a commercial estate",
-    icon: MapPin,
-    variant: "wide",
-  },
-];
-
-const principles = [
-  {
-    icon: CalendarDays,
-    title: "Founded in 2003",
-    description: "Established security operations and professional experience.",
-  },
-  {
-    icon: MapPin,
-    title: "Nationwide Coverage",
-    description: "Supporting locations from London to Leeds and beyond.",
-  },
-  {
-    icon: Clock3,
-    title: "24/7 Support",
-    description: "Operational support designed around client requirements.",
-  },
-  {
-    icon: Smartphone,
-    title: "Client Application",
-    description: "Digital tools that support visibility and communication.",
-  },
-];
-
-const appFeatures = [
-  { icon: CalendarDays, title: "Staff Schedule", description: "See who is assigned to your site." },
-  {
-    icon: Phone,
-    title: "Access Call Records",
-    description: "Review staff check calls and monitoring records.",
-  },
-  {
-    icon: MessageCircle,
-    title: "Direct Messaging",
-    description: "Stay connected with on-site staff and managers.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Book-On / Off",
-    description: "Check attendance with timestamps and selfie confirmation.",
-  },
-  {
-    icon: MapPin,
-    title: "NFC Patrol Logs",
-    description: "Review patrol scans with time, date and location.",
-  },
-  {
-    icon: FileClock,
-    title: "View Timesheets",
-    description: "Access hours worked and completed shifts.",
-  },
-];
-
-const industries = [
-  {
-    title: "Commercial Properties",
-    image: industryCommercialImage.url,
-    icon: Building2,
-    blurb: "Front-of-house officers and access control for offices and business parks.",
-  },
-  {
-    title: "Construction & Development",
-    image: industryConstructionImage.url,
-    icon: HardHat,
-    blurb: "Site protection for equipment, materials and the people working on them.",
-  },
-  {
-    title: "Events & Venues",
-    image: industryEventsImage.url,
-    icon: CalendarDays,
-    blurb: "Entry, crowd and safety management for events of any size.",
-  },
-  {
-    title: "Retail Environments",
-    image: industryRetailImage.url,
-    icon: ShoppingBag,
-    blurb: "A visible, reassuring presence that helps reduce loss and keep staff safe.",
-  },
-  {
-    title: "Residential Properties",
-    image: industryResidentialImage.url,
-    icon: Home,
-    blurb: "Discreet patrols and attentive on-site security for residents.",
-  },
-  {
-    title: "Hospitality & Leisure",
-    image: industryHospitalityImage.url,
-    icon: Wine,
-    blurb: "Welcoming door and floor security for hotels, bars and leisure venues.",
-  },
-];
+const SERVICE_ICONS = [ShieldCheck, HardHat, CalendarDays, Users, Wrench, ShoppingBag, MapPin];
+const PRINCIPLE_ICONS = [CalendarDays, MapPin, Clock3, Smartphone];
+const APP_ICONS = [CalendarDays, Phone, MessageCircle, BadgeCheck, MapPin, FileClock];
+const INDUSTRY_ICONS = [Building2, HardHat, CalendarDays, ShoppingBag, Home, Wine];
+const EXPERIENCE_ICONS = [MessageCircle, Building2, FileClock];
+const STAT_ICONS = [CalendarDays, BadgeCheck, ShieldCheck, HardHat, FileClock, Users];
 
 const locations = [
   "London",
@@ -358,24 +174,54 @@ function CountUp({ to, delay = 0 }: { to: number; delay?: number }) {
   );
 }
 
-const HERO_STATS = [
-  { Icon: CalendarDays, value: "EST. 2003", label: "Established in London", href: "#about" },
-  { Icon: BadgeCheck, value: "SIA ACS", label: "Approved Contractor Scheme" },
-  { Icon: ShieldCheck, value: "ISO 9001", label: "Quality management" },
-  { Icon: HardHat, value: "SafeContractor", label: "Accredited" },
-  { Icon: FileClock, value: "ICO", label: "Registered" },
-  { Icon: Users, value: "Social Value", label: "Certificate" },
-];
-
 function HomePage() {
+  const home = getPage("home");
+  const at = <T,>(list: T[], i: number): T => list[i % list.length];
+
+  const heroStats = items(home.stats).map((st, i) => ({
+    Icon: at(STAT_ICONS, i),
+    value: txt(st.value),
+    label: txt(st.label),
+    href: txt(st.href),
+  }));
+  const homeServices = SERVICES.map((sv, i) => ({
+    id: String(i + 1).padStart(2, "0"),
+    slug: sv.slug,
+    title: sv.title,
+    description: sv.short,
+    image: sv.image === patrolImage.url ? insightsImage.url : sv.image,
+    alt: sv.alt,
+    icon: at(SERVICE_ICONS, i),
+    variant: i === 0 ? "wide" : "standard",
+  }));
+  const homePrinciples = items(home.principles).map((pr, i) => ({
+    icon: at(PRINCIPLE_ICONS, i),
+    title: txt(pr.title),
+    description: txt(pr.description),
+  }));
+  const homeAppFeatures = items(home.appFeatures).map((f, i) => ({
+    icon: at(APP_ICONS, i),
+    title: txt(f.title),
+    description: txt(f.description),
+  }));
+  const homeIndustries = items(home.industries).map((ind, i) => ({
+    icon: at(INDUSTRY_ICONS, i),
+    title: txt(ind.title),
+    blurb: txt(ind.blurb),
+    image: txt(ind.image),
+  }));
+  const latest = NEWS[0];
+  const latestWords = latest ? JSON.stringify(latest.blocks ?? "").split(/\s+/).filter(Boolean).length : 0;
+  const experienceCards = items(home.clientExperience.cards);
+
   return (
     <SiteLayout>
       <YearsIntro />
       <section className="hero-section" id="home" aria-labelledby="hero-title">
         <img
           className="hero-image"
-          src={heroImage.url}
-          alt="Security officer walking past London commercial buildings at dusk"
+          src={txt(home.hero.image, heroImage.url)}
+          alt={txt(home.hero.imageAlt)}
           width="1792"
           height="1008"
           fetchPriority="high"
@@ -389,26 +235,31 @@ function HomePage() {
             transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
           >
             <h1 id="hero-title">
-              Protection is not an option.
-              <br />
-              <span>It’s a standard.</span>
+              {home.hero.title}
+              {txt(home.hero.accent) && (
+                <>
+                  <br />
+                  <span>{home.hero.accent}</span>
+                </>
+              )}
             </h1>
-            <p className="hero-subtitle">Advanced security solutions for every space.</p>
-            <p className="hero-description">
-              Professional security services built around experience, accountability and a
-              commitment to protecting businesses, properties and people across the United Kingdom.
-            </p>
+            {txt(home.hero.subtitle) && <p className="hero-subtitle">{home.hero.subtitle}</p>}
+            {txt(home.hero.description) && <p className="hero-description">{home.hero.description}</p>}
             <div className="hero-actions">
-              <Link className="button button-primary" to="/services">
-                Explore our services <ArrowDownRight size={16} />
-              </Link>
-              <Link className="button button-glass" to="/contact-us">
-                Request a free quote <ArrowUpRight size={15} />
-              </Link>
+              {txt(home.hero.primaryCtaLabel) && (
+                <CmsLink className="button button-primary" href={txt(home.hero.primaryCtaLink, "/services")}>
+                  {home.hero.primaryCtaLabel} <ArrowDownRight size={16} />
+                </CmsLink>
+              )}
+              {txt(home.hero.secondaryCtaLabel) && (
+                <CmsLink className="button button-glass" href={txt(home.hero.secondaryCtaLink, "/contact-us")}>
+                  {home.hero.secondaryCtaLabel} <ArrowUpRight size={15} />
+                </CmsLink>
+              )}
             </div>
           </motion.div>
           <ul className="hero-stats" aria-label="Accreditations and key facts">
-            {HERO_STATS.map(({ Icon, value, label, href }, i) => {
+            {heroStats.map(({ Icon, value, label, href }, i) => {
               const body = (
                 <>
                   <span className="stat-icon">
@@ -486,37 +337,17 @@ function HomePage() {
             </Link>
           </div>
           <Reveal className="about-copy">
-            <Eyebrow>Who we are</Eyebrow>
-            <h2>
-              Protecting homes,
-              <br />
-              <em>businesses and peace.</em>
-            </h2>
-            <p className="lead-copy">
-              ESSL is a trusted name in security across London and beyond. With{" "}
-              {YEARS_OF_EXPERIENCE} years of industry expertise, we are committed to delivering
-              tailored security solutions not only within London but also in surrounding regions
-              including Leeds, Bradford, Darlington, Newcastle, Middlesbrough, Hull, York, and more.
-            </p>
-            <p>
-              From the bustling streets of Central London to the quiet surroundings of Hyde Park,
-              our experienced team ensures safety with professionalism and precision. At ESSL, our
-              mission is to provide peace of mind through dependable, responsive, and high-quality
-              security services.
-            </p>
+            <Eyebrow>{home.about.eyebrow}</Eyebrow>
+            <h2>{emTitleBreak(home.about.title, home.about.titleEm)}</h2>
+            <p className="lead-copy">{home.about.lead}</p>
+            {txt(home.about.body) && <p>{home.about.body}</p>}
             <dl className="about-facts">
-              <div>
-                <dt>Founded</dt>
-                <dd>2003</dd>
-              </div>
-              <div>
-                <dt>Coverage</dt>
-                <dd>UK-wide</dd>
-              </div>
-              <div>
-                <dt>Support</dt>
-                <dd>24/7</dd>
-              </div>
+              {items(home.about.facts).map((fact) => (
+                <div key={txt(fact.term)}>
+                  <dt>{fact.term}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
             </dl>
             <div className="about-bottom">
               <a className="call-card" href={COMPANY.phoneHref}>
@@ -524,13 +355,13 @@ function HomePage() {
                   <Phone size={20} />
                 </i>
                 <span className="call-text">
-                  <small>Call directly 24/7</small>
+                  <small>{home.about.callLabel}</small>
                   <strong>{COMPANY.phone}</strong>
                 </span>
                 <ArrowUpRight className="call-arrow" size={18} />
               </a>
               <Link className="about-more" to="/people">
-                More about ESSL <ArrowUpRight size={16} />
+                {home.about.moreLabel} <ArrowUpRight size={16} />
               </Link>
             </div>
           </Reveal>
@@ -541,25 +372,18 @@ function HomePage() {
         <div className="shell">
           <div className="section-heading section-heading-light">
             <div>
-              <Eyebrow number="02">What we do</Eyebrow>
-              <h2>
-                Expertise across
-                <br />
-                <em>every environment.</em>
-              </h2>
+              <Eyebrow number="02">{home.servicesIntro.eyebrow}</Eyebrow>
+              <h2>{emTitleBreak(home.servicesIntro.title, home.servicesIntro.titleEm)}</h2>
             </div>
             <div className="section-heading-aside">
-              <p>
-                From dedicated security personnel to specialist support services, ESSL delivers
-                solutions tailored to the needs of modern businesses and properties.
-              </p>
+              <p>{home.servicesIntro.text}</p>
               <Link className="text-link text-link-light" to="/contact-us">
-                Talk to our team <ArrowUpRight size={15} />
+                {home.servicesIntro.linkLabel} <ArrowUpRight size={15} />
               </Link>
             </div>
           </div>
           <div className="services-grid">
-            {services.map((service, index) => {
+            {homeServices.map((service, index) => {
               const Icon = service.icon;
               return (
                 <Reveal
@@ -608,20 +432,13 @@ function HomePage() {
         <div className="shell">
           <div className="section-heading people-heading">
             <div>
-              <Eyebrow number="03">The ESSL difference</Eyebrow>
-              <h2>
-                Built on experience.
-                <br />
-                <em>Driven by standards.</em>
-              </h2>
+              <Eyebrow number="03">{home.difference.eyebrow}</Eyebrow>
+              <h2>{emTitleBreak(home.difference.title, home.difference.titleEm)}</h2>
             </div>
-            <p className="section-heading-aside">
-              A considered approach to professional protection: responsive support, clear
-              communication and the right people for every place.
-            </p>
+            <p className="section-heading-aside">{home.difference.text}</p>
           </div>
           <div className="principle-grid">
-            {principles.map((item, index) => {
+            {homePrinciples.map((item, index) => {
               const Icon = item.icon;
               return (
                 <Reveal key={item.title} className="principle-card" delay={index * 0.06}>
@@ -637,8 +454,8 @@ function HomePage() {
           </div>
           <div className="stats-band">
             <div className="stats-intro">
-              <span>Experience, at a glance</span>
-              <p>Professional capability, backed by an established team.</p>
+              <span>{home.experience.caption}</span>
+              <p>{home.experience.text}</p>
             </div>
             <div className="stat-item">
               <motion.strong
@@ -647,10 +464,10 @@ function HomePage() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.55 }}
               >
-                <CountUp to={250} />
+                <CountUp to={Number(home.experience.teamCount) || 0} />
                 <span>+</span>
               </motion.strong>
-              <span>Professional team</span>
+              <span>{home.experience.teamLabel}</span>
             </div>
             <div className="stat-item">
               <motion.strong
@@ -659,10 +476,10 @@ function HomePage() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.55, delay: 0.12 }}
               >
-                <CountUp to={250} delay={0.12} />
+                <CountUp to={Number(home.experience.projectsCount) || 0} delay={0.12} />
                 <span>+</span>
               </motion.strong>
-              <span>Projects complete</span>
+              <span>{home.experience.projectsLabel}</span>
             </div>
             <div className="stats-orbit">
               <img src={orbitSymbol.url} alt="" width="78" height="56" loading="lazy" />
@@ -674,17 +491,11 @@ function HomePage() {
       <section className="section technology-section" id="technology">
         <div className="shell technology-layout">
           <div className="technology-copy">
-            <Eyebrow number="04">Digital innovation</Eyebrow>
-            <h2>
-              Complete site control with the <em>ESSL client app.</em>
-            </h2>
-            <p className="lead-copy">
-              Stay informed, connected, and in control of your security operations anytime,
-              anywhere. The ESSL Client App is built to provide transparency, efficiency, and
-              real-time access to essential site activities, all from your fingertips.
-            </p>
+            <Eyebrow number="04">{home.app.eyebrow}</Eyebrow>
+            <h2>{emTitleBreak(home.app.title, home.app.titleEm)}</h2>
+            <p className="lead-copy">{home.app.lead}</p>
             <div className="app-feature-grid">
-              {appFeatures.map((feature) => {
+              {homeAppFeatures.map((feature) => {
                 const Icon = feature.icon;
                 return (
                   <div className="app-feature" key={feature.title}>
@@ -842,45 +653,40 @@ function HomePage() {
         <div className="shell">
           <div className="section-heading insights-heading">
             <div>
-              <Eyebrow number="05">Latest insights</Eyebrow>
-              <h2>
-                Perspectives on
-                <br />
-                <em>professional security.</em>
-              </h2>
+              <Eyebrow number="05">{home.insights.eyebrow}</Eyebrow>
+              <h2>{emTitleBreak(home.insights.title, home.insights.titleEm)}</h2>
             </div>
             <span className="issue-mark">
               FIELD NOTES <i>—</i> 2025
             </span>
           </div>
-          <article className="insight-card">
-            <div className="insight-image">
-              <img
-                src={patrolImage.url}
-                alt="Mobile patrol team on a commercial site"
-                width="1792"
-                height="1008"
-                loading="lazy"
-              />
-              <span className="image-label">
-                FIELD NOTES <i>05 / 01</i>
-              </span>
-            </div>
-            <div className="insight-copy">
-              <span className="insight-date">
-                August 18, 2025 <i>·</i> 6 min read
-              </span>
-              <h3>Choosing the right security approach: Mobile Patrols VS Static Approach</h3>
-              <p>
-                Two approaches, one important decision. Explore the considerations that can help
-                shape a security plan around your site.
-              </p>
-              <Link className="text-link" to="/contact-us">
-                Read more <ArrowUpRight size={15} />
-              </Link>
-            </div>
-            <span className="insight-index">01</span>
-          </article>
+          {latest && (
+            <article className="insight-card">
+              <div className="insight-image">
+                <img src={latest.image || patrolImage.url} alt="" width="1792" height="1008" loading="lazy" />
+                <span className="image-label">
+                  FIELD NOTES <i>05 / 01</i>
+                </span>
+              </div>
+              <div className="insight-copy">
+                <span className="insight-date">
+                  {new Date(latest.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+                  {latestWords > 0 && (
+                    <>
+                      {" "}
+                      <i>·</i> {Math.max(1, Math.round(latestWords / 200))} min read
+                    </>
+                  )}
+                </span>
+                <h3>{latest.title}</h3>
+                <p>{latest.excerpt}</p>
+                <Link className="text-link" to="/$slug" params={{ slug: latest.slug }}>
+                  Read more <ArrowUpRight size={15} />
+                </Link>
+              </div>
+              <span className="insight-index">01</span>
+            </article>
+          )}
         </div>
       </section>
 
@@ -888,20 +694,13 @@ function HomePage() {
         <div className="shell">
           <div className="section-heading industries-heading">
             <div>
-              <Eyebrow number="06">Who we protect</Eyebrow>
-              <h2>
-                Security tailored to
-                <br />
-                <em>every industry.</em>
-              </h2>
+              <Eyebrow number="06">{home.industriesIntro.eyebrow}</Eyebrow>
+              <h2>{emTitleBreak(home.industriesIntro.title, home.industriesIntro.titleEm)}</h2>
             </div>
-            <p className="section-heading-aside">
-              A thoughtful security approach begins with understanding the place, its people and how
-              it works.
-            </p>
+            <p className="section-heading-aside">{home.industriesIntro.text}</p>
           </div>
           <div className="industry-grid">
-            {industries.map((industry, index) => {
+            {homeIndustries.map((industry, index) => {
               const Icon = industry.icon;
               return (
                 <Reveal
@@ -946,22 +745,11 @@ function HomePage() {
             </span>
           </Reveal>
           <div className="dependable-copy">
-            <Eyebrow number="08">The details matter</Eyebrow>
-            <h2>
-              Dependable solutions.
-              <br />
-              <em>Professional standards.</em>
-            </h2>
-            <p>Thoughtful site support, built around clear expectations and professional people.</p>
+            <Eyebrow number="08">{home.details.eyebrow}</Eyebrow>
+            <h2>{emTitleBreak(home.details.title, home.details.titleEm)}</h2>
+            <p>{home.details.text}</p>
             <div className="checklist glass-panel">
-              {[
-                "Fully Insured & Vetted Staff",
-                "SIA-Approved Officers",
-                "Nationwide Rapid Response",
-                "Real-Time Reporting & GPS Tracking",
-                "Bespoke Service Agreements",
-                "Available 24 Hours",
-              ].map((item) => (
+              {strList(home.details.checklist).map((item) => (
                 <div key={item}>
                   <span>
                     <Check size={14} />
@@ -977,45 +765,25 @@ function HomePage() {
       <section className="section experience-section" id="experience">
         <div className="shell">
           <div className="experience-heading">
-            <Eyebrow number="09">Client experience</Eyebrow>
-            <h2>
-              Trust is built through
-              <br />
-              <em>every detail.</em>
-            </h2>
-            <p>
-              A set of working principles for professional protection—clear, considered and
-              accountable.
-            </p>
+            <Eyebrow number="09">{home.clientExperience.eyebrow}</Eyebrow>
+            <h2>{emTitleBreak(home.clientExperience.title, home.clientExperience.titleEm)}</h2>
+            <p>{home.clientExperience.text}</p>
           </div>
           <div className="experience-grid">
-            <Reveal className="experience-card">
-              <span className="experience-number">01</span>
-              <span className="experience-icon">
-                <MessageCircle size={19} />
-              </span>
-              <h3>Communication, made clear.</h3>
-              <p>Keep the right people informed with timely, useful updates.</p>
-              <span className="experience-rule" />
-            </Reveal>
-            <Reveal className="experience-card" delay={0.08}>
-              <span className="experience-number">02</span>
-              <span className="experience-icon">
-                <Building2 size={19} />
-              </span>
-              <h3>Built around your site.</h3>
-              <p>Shape the service around the environment and its daily needs.</p>
-              <span className="experience-rule" />
-            </Reveal>
-            <Reveal className="experience-card" delay={0.16}>
-              <span className="experience-number">03</span>
-              <span className="experience-icon">
-                <FileClock size={19} />
-              </span>
-              <h3>Accountability in detail.</h3>
-              <p>Support visibility with reporting and digital site information.</p>
-              <span className="experience-rule" />
-            </Reveal>
+            {experienceCards.map((card, index) => {
+              const Icon = at(EXPERIENCE_ICONS, index);
+              return (
+                <Reveal key={txt(card.title)} className="experience-card" delay={index * 0.08}>
+                  <span className="experience-number">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="experience-icon">
+                    <Icon size={19} />
+                  </span>
+                  <h3>{card.title}</h3>
+                  <p>{card.text}</p>
+                  <span className="experience-rule" />
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -1028,12 +796,14 @@ function HomePage() {
         <div className="contact-beam" aria-hidden="true" />
         <div className="shell contact-layout">
           <div className="contact-copy">
-            <Eyebrow>Get in touch</Eyebrow>
+            <Eyebrow>{home.cta.eyebrow}</Eyebrow>
             <h2 className="contact-title">
-              <MaskLine>Ready for a higher</MaskLine>
-              <MaskLine delay={0.12}>
-                standard of <em>security?</em>
-              </MaskLine>
+              <MaskLine>{home.cta.title}</MaskLine>
+              {txt(home.cta.titleEm) && (
+                <MaskLine delay={0.12}>
+                  <em>{home.cta.titleEm}</em>
+                </MaskLine>
+              )}
             </h2>
             <motion.p
               initial={{ opacity: 0, y: 16 }}
@@ -1041,7 +811,7 @@ function HomePage() {
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.8, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
             >
-              Discover how ESSL can safeguard and streamline your business.
+              {home.cta.text}
             </motion.p>
             <motion.div
               className="contact-actions"
@@ -1051,10 +821,10 @@ function HomePage() {
               transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
             >
               <a className="button button-primary" href={COMPANY.phoneHref}>
-                Quote now <ArrowUpRight size={15} />
+                {home.cta.primaryLabel} <ArrowUpRight size={15} />
               </a>
-              <a className="button button-glass" href="mailto:info@esslondon.co.uk">
-                Contact our team <ArrowUpRight size={15} />
+              <a className="button button-glass" href={`mailto:${COMPANY.email}`}>
+                {home.cta.secondaryLabel} <ArrowUpRight size={15} />
               </a>
             </motion.div>
           </div>
@@ -1066,7 +836,7 @@ function HomePage() {
             transition={{ duration: 1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
             <span className="contact-panel-kicker">
-              <span className="live-dot" /> Control room open 24/7
+              <span className="live-dot" /> {home.cta.kicker}
             </span>
             <a className="contact-row contact-row-primary" href={COMPANY.phoneHref}>
               <i className="contact-row-icon">
@@ -1078,17 +848,17 @@ function HomePage() {
               </span>
               <ArrowUpRight className="contact-row-arrow" size={18} />
             </a>
-            <a className="contact-row" href="mailto:info@esslondon.co.uk">
+            <a className="contact-row" href={`mailto:${COMPANY.email}`}>
               <i className="contact-row-icon">
                 <MessageCircle size={18} />
               </i>
               <span>
                 <small>Email ESSL</small>
-                <strong>info@esslondon.co.uk</strong>
+                <strong>{COMPANY.email}</strong>
               </span>
               <ArrowUpRight className="contact-row-arrow" size={18} />
             </a>
-            <p className="contact-panel-foot">Professional protection, across the UK.</p>
+            <p className="contact-panel-foot">{home.cta.foot}</p>
           </motion.div>
         </div>
       </section>
@@ -1102,8 +872,8 @@ function HomePage() {
               <br />
               <em>clarity.</em>
             </h2>
-            <p>Find an answer to a few common questions about ESSL and its services.</p>
-            <a className="text-link" href="mailto:info@esslondon.co.uk">
+            <p>{home.faq.intro}</p>
+            <a className="text-link" href={`mailto:${COMPANY.email}`}>
               Still have a question? <ArrowUpRight size={15} />
             </a>
           </div>

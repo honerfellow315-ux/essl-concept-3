@@ -1,17 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { pageSeoMeta } from "../lib/cms/page-seo";
 import { SiteLayout } from "../components/site-layout";
 import { Eyebrow, PageHero, QuoteBand, Reveal } from "../components/page-parts";
 import { ACCREDITATIONS, CMS_CSR } from "../lib/site-data";
 import { aboutDetailImage } from "../lib/images";
+import { emTitle, getPage, items, strList, txt } from "../lib/cms/page-content";
 
 export const Route = createFileRoute("/corporate-social-responsibility")({
-  head: () => ({
-    meta: [
-      { title: "Corporate Social Responsibility | ESSL" },
-      { name: "description", content: "Corporate Social Responsibility at European Security Services (London) Limited: charities, employee fundraising, environment and workplace." },
-    ],
-  }),
+  head: () => ({ meta: pageSeoMeta("csr") }),
   component: Page,
 });
 
@@ -39,18 +36,19 @@ const PILLARS = [
 ];
 
 function Page() {
+  const c = getPage("csr");
   return (
     <SiteLayout>
       <PageHero
-        eyebrow="Corporate social responsibility"
-        title="A responsible security partner."
-        lead="Corporate Social Responsibility is more than a policy. It’s our promise to care for communities, protect environment, and support people."
-        image={aboutDetailImage.url}
+        eyebrow={txt(c.hero.eyebrow)}
+        title={emTitle(c.hero.title, c.hero.titleEm)}
+        lead={txt(c.hero.lead) || undefined}
+        image={txt(c.hero.image, aboutDetailImage.url)}
         crumbs={[{ label: "Corporate Social Responsibility" }]}
       />
       <section className="section page-section">
         <div className="shell">
-          <Eyebrow>Our commitments</Eyebrow>
+          <Eyebrow>{c.commitments.eyebrow}</Eyebrow>
           <div className="card-grid two">
             {(CMS_CSR.length ? CMS_CSR : PILLARS).map((p, i) => (
               <Reveal key={p.title} className="info-card csr-card" delay={i * 0.06}>
@@ -65,9 +63,9 @@ function Page() {
       <section className="section page-section is-tint">
         <div className="shell split">
           <Reveal className="split-copy">
-            <Eyebrow>Certificates</Eyebrow>
-            <h2>Accreditations and certifications</h2>
-            <p>Our certificates are available to view below.</p>
+            <Eyebrow>{c.certificates.eyebrow}</Eyebrow>
+            <h2>{c.certificates.title}</h2>
+            <p>{c.certificates.text}</p>
           </Reveal>
           <Reveal className="info-card" delay={0.1}>
             <ul className="check-list">

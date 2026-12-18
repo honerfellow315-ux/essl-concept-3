@@ -1,16 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { pageSeoMeta } from "../lib/cms/page-seo";
 import { SiteLayout } from "../components/site-layout";
 import { PageHero } from "../components/page-parts";
-import { COMPANY } from "../lib/site-data";
+import { COMPANY, CMS_PAGES } from "../lib/site-data";
+import { getPage, txt } from "../lib/cms/page-content";
+import { getPageSchema } from "../lib/cms/page-content-schemas";
 
 export const Route = createFileRoute("/privacy-policy")({
-  head: () => ({
-    meta: [
-      { title: "Privacy Policy | ESSL" },
-      { name: "description", content: "How European Security Services (London) Limited handles personal data, apps, data retention and deletion." },
-    ],
-  }),
+  head: () => ({ meta: pageSeoMeta("privacy-policy") }),
   component: PrivacyPage,
 });
 
@@ -67,46 +65,92 @@ const SECTIONS: { title: string; body: string }[] = [
 
 const slugify = (t: string) => t.toLowerCase().replace(/\s+/g, "-");
 
+/** Staff edit this text in the admin panel, so drop anything that could run code before showing it. */
+function cleanHtml(html: string): string {
+  return html
+    .replace(/<\s*(script|style|iframe|object|embed)[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|style|iframe|object|embed)[^>]*>/gi, "")
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/(href|src)\s*=\s*("\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, "$1=\"#\"");
+}
+
+/** Gives every <h2> an id and returns the list for the on-page contents. */
+function withHeadingIds(html: string): { html: string; toc: { id: string; title: string }[] } {
+  const toc: { id: string; title: string }[] = [];
+  const out = html.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (_m, attrs: string, inner: string) => {
+    const title = inner.replace(/<[^>]+>/g, "").trim();
+    const existing = /\bid\s*=\s*"([^"]+)"/i.exec(attrs);
+    const id = existing ? existing[1] : slugify(title.replace(/^\d+\.\s*/, ""));
+    toc.push({ id, title: title.replace(/^\d+\.\s*/, "") });
+    return existing ? `<h2${attrs}>${inner}</h2>` : `<h2${attrs} id="${id}">${inner}</h2>`;
+  });
+  return { html: out, toc };
+}
+
 function PrivacyPage() {
+  const c = getPage("privacy-policy");
+  const defaultBody = String(getPageSchema("privacy-policy")?.defaults.body ?? "");
+  const savedBody = String((CMS_PAGES["privacy-policy"] as Record<string, unknown> | undefined)?.body ?? "");
+  // Until staff change the policy text in the admin panel, the built-in layout below is shown.
+  const edited = savedBody.trim().length > 0 && savedBody.trim() !== defaultBody.trim();
+  const custom = edited ? withHeadingIds(cleanHtml(savedBody)) : null;
+
   return (
     <SiteLayout>
-      <PageHero eyebrow="Legal" title="Privacy policy" crumbs={[{ label: "Privacy policy" }]} />
+      <PageHero eyebrow={txt(c.hero.eyebrow)} title={txt(c.hero.title)} crumbs={[{ label: "Privacy policy" }]} />
       <section className="section page-section">
         <div className="shell pv-grid">
           <nav className="pv-toc" aria-label="On this page">
-            <a href="#definitions">Definitions</a>
-            {SECTIONS.map((s) => (
-              <a key={s.title} href={`#${slugify(s.title)}`}>
-                {s.title}
-              </a>
-            ))}
+            {custom ? (
+              custom.toc.map((t) => (
+                <a key={t.id} href={`#${t.id}`}>
+                  {t.title}
+                </a>
+              ))
+            ) : (
+              <>
+                <a href="#definitions">Definitions</a>
+                {SECTIONS.map((s) => (
+                  <a key={s.title} href={`#${slugify(s.title)}`}>
+                    {s.title}
+                  </a>
+                ))}
+              </>
+            )}
           </nav>
           <div className="pv-body">
-          <p>
-            This document provides information about the principles of data processing policy of ESSL. When processing
-            personal data, we comply with rules of Data Protection act and the objective of ESSL is to be your reliable
-            partner who respects your rights, and to set an example of others on the market.
-          </p>
+            {custom ? (
+              <div className="policy-block" dangerouslySetInnerHTML={{ __html: custom.html }} />
+            ) : (
+              <>
+                <p>
+                  This document provides information about the principles of data processing policy of ESSL. When
+                  processing personal data, we comply with rules of Data Protection act and the objective of ESSL is to
+                  be your reliable partner who respects your rights, and to set an example of others on the market.
+                </p>
 
-          <h2 id="definitions">1. Definitions</h2>
-          <ol className="policy-defs">
-            {DEFINITIONS.map(([n, t]) => (
-              <li key={n}>
-                <span>{n}</span> {t}
-              </li>
-            ))}
-          </ol>
+                <h2 id="definitions">1. Definitions</h2>
+                <ol className="policy-defs">
+                  {DEFINITIONS.map(([n, t]) => (
+                    <li key={n}>
+                      <span>{n}</span> {t}
+                    </li>
+                  ))}
+                </ol>
 
-          {SECTIONS.map((s) => (
-            <div key={s.title} className="policy-block">
-              <h2 id={slugify(s.title)}>{s.title}</h2>
-              <p>{s.body}</p>
-            </div>
-          ))}
+                {SECTIONS.map((s) => (
+                  <div key={s.title} className="policy-block">
+                    <h2 id={slugify(s.title)}>{s.title}</h2>
+                    <p>{s.body}</p>
+                  </div>
+                ))}
+              </>
+            )}
 
-          <p className="policy-contact">
-            Questions about your data can be sent to <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
-          </p>
+            <p className="policy-contact">
+              {txt(c.contactNote, "Questions about your data can be sent to")}{" "}
+              <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
+            </p>
           </div>
         </div>
       </section>

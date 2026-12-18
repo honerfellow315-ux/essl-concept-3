@@ -5,7 +5,11 @@ import {
   ACCREDITATIONS,
   CMS_CSR,
   CMS_FAQS,
+  CMS_FOOTER,
   CMS_PAGES,
+  CMS_PEOPLE,
+  CMS_SEO,
+  CMS_SOCIAL,
   COMPANY,
   MAIN_NAV,
   NEWS,
@@ -32,6 +36,7 @@ export type CmsContent = {
   faqs: Row[];
   news: Row[];
   csr: Row[];
+  people: Row[];
   accreditations: Row[];
   coverage: { service: string; area_code: string; enabled: boolean }[];
   fetchedAt: number;
@@ -53,13 +58,14 @@ const getCmsContentJson = createServerFn({ method: "GET" }).handler(async (): Pr
   try {
     const { createClient } = await import("@supabase/supabase-js");
     const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-    const [settings, pages, services, faqs, news, csr, accreditations, coverage] = await Promise.all([
+    const [settings, pages, services, faqs, news, csr, people, accreditations, coverage] = await Promise.all([
       db.from("site_settings").select("key,value"),
       db.from("pages").select("slug,title,content,seo_title,seo_description,og_image"),
       db.from("services").select("*").order("sort_order"),
       db.from("faqs").select("*").order("sort_order"),
       db.from("news_posts").select("*").order("published_at", { ascending: false }),
       db.from("csr_items").select("*").order("sort_order"),
+      db.from("people").select("*").order("sort_order"),
       db.from("accreditations").select("*").order("sort_order"),
       db.from("coverage_areas").select("service,area_code,enabled").limit(2000),
     ]);
@@ -72,6 +78,7 @@ const getCmsContentJson = createServerFn({ method: "GET" }).handler(async (): Pr
       faqs: (faqs.data ?? []) as Row[],
       news: (news.data ?? []) as Row[],
       csr: (csr.data ?? []) as Row[],
+      people: (people.data ?? []) as Row[],
       accreditations: (accreditations.data ?? []) as Row[],
       coverage: (coverage.data ?? []) as CmsContent["coverage"],
       fetchedAt: Date.now(),
@@ -162,6 +169,33 @@ export function applyCmsContent(c: CmsContent | null): void {
     }
   }
 
+  // ---- social links + footer (Settings > Social links / Footer)
+  const social = obj(c.settings["social"]);
+  for (const key of Object.keys(CMS_SOCIAL)) delete CMS_SOCIAL[key];
+  if (Object.keys(social).length) {
+    const clean = (v: string) => (v === "#" ? "" : v);
+    CMS_SOCIAL["linkedin"] = clean(pick(social, "linkedin"));
+    CMS_SOCIAL["facebook"] = clean(pick(social, "facebook"));
+    CMS_SOCIAL["instagram"] = clean(pick(social, "instagram"));
+    CMS_SOCIAL["x"] = clean(pick(social, "x", "twitter"));
+  }
+  const footer = obj(c.settings["footer"]);
+  replaceAll(
+    CMS_FOOTER.columns,
+    arr(footer["columns"])
+      .map((col) => {
+        const co = obj(col);
+        return {
+          title: str(co["title"]),
+          links: arr(co["links"])
+            .map((l) => ({ label: pick(obj(l), "label"), to: pick(obj(l), "path", "to", "href") }))
+            .filter((l) => l.label && l.to),
+        };
+      })
+      .filter((col) => col.title && col.links.length),
+  );
+  CMS_FOOTER.legal = pick(footer, "legal_text", "legal", "copyright");
+
   // ---- navigation
   const navRaw = c.settings["nav"];
   const navItems = Array.isArray(navRaw) ? navRaw : arr(obj(navRaw)["items"] ?? obj(navRaw)["main"]);
@@ -218,6 +252,15 @@ export function applyCmsContent(c: CmsContent | null): void {
   }));
   replaceAll(NEWS, news);
 
+  // ---- team profiles (People page)
+  replaceAll(
+    CMS_PEOPLE,
+    arr(c.people).map((r) => {
+      const o = obj(r);
+      return { name: str(o["name"]), role: str(o["role"]), bio: str(o["bio"]), photo: str(o["photo_url"]) };
+    }),
+  );
+
   // ---- CSR + accreditations
   replaceAll(CMS_CSR, c.csr.map((r) => ({ title: str(r["title"]), text: str(r["body"]), image: str(r["image_url"]) })));
   if (c.accreditations.length) {
@@ -230,6 +273,17 @@ export function applyCmsContent(c: CmsContent | null): void {
   // ---- editable page content (About, etc.)
   for (const key of Object.keys(CMS_PAGES)) delete CMS_PAGES[key];
   for (const [slug, row] of Object.entries(c.pages)) CMS_PAGES[slug] = obj(row["content"]);
+
+  // ---- SEO (page titles, descriptions and sharing images)
+  for (const key of Object.keys(CMS_SEO.pages)) delete CMS_SEO.pages[key];
+  for (const [slug, row] of Object.entries(c.pages)) {
+    CMS_SEO.pages[slug] = { title: str(row["seo_title"]).trim(), description: str(row["seo_description"]).trim(), ogImage: str(row["og_image"]).trim() };
+  }
+  const seoDefaults = obj(c.settings["seo_defaults"]);
+  CMS_SEO.defaults = {
+    description: pick(seoDefaults, "default_description", "defaultDescription"),
+    ogImage: pick(seoDefaults, "default_og_image", "defaultOgImage", "og_image"),
+  };
 
   // ---- coverage map
   if (c.coverage.length) {

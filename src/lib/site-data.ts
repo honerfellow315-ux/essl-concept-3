@@ -73,6 +73,19 @@ export const TESTIMONIALS = [
 export const CMS_FAQS: { question: string; answer: string }[] = [];
 export const CMS_CSR: { title: string; text: string; image: string }[] = [];
 export const CMS_PAGES: Record<string, Record<string, unknown>> = {};
+/** Social links from Settings > Social links. Empty object means "not configured": the footer keeps its built-in icons. */
+export const CMS_SOCIAL: Record<string, string> = {};
+/** Footer link columns and legal line from Settings > Footer. */
+export const CMS_FOOTER: { columns: { title: string; links: { label: string; to: string }[] }[]; legal: string } = {
+  columns: [],
+  legal: "",
+};
+/** SEO text saved per page (Content > Pages) and the site-wide defaults (Settings > Search defaults). */
+export const CMS_SEO: {
+  pages: Record<string, { title: string; description: string; ogImage: string }>;
+  defaults: { description: string; ogImage: string };
+} = { pages: {}, defaults: { description: "", ogImage: "" } };
+export const CMS_PEOPLE: { name: string; role: string; bio: string; photo: string }[] = [];
 
 export type ServiceItem = {
   slug: string;

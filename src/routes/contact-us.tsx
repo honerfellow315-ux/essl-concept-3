@@ -2,27 +2,22 @@ import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Loader2, Mail, Phone } from "lucide-react";
 
+import { pageSeoMeta } from "@/lib/cms/page-seo";
 import { SiteLayout } from "@/components/site-layout";
 import { PageHero } from "@/components/page-parts";
 import { COMPANY, SERVICES } from "@/lib/site-data";
 import { enquiryInputSchema, submitEnquiry } from "@/lib/cms/enquiries.functions";
+import { emTitle, getPage, txt } from "@/lib/cms/page-content";
 
 export const Route = createFileRoute("/contact-us")({
-  head: () => ({
-    meta: [
-      { title: "Contact Us & Request a Quote | ESSL" },
-      {
-        name: "description",
-        content: `Request a free, no-obligation security quote from ESSL, or call ${COMPANY.phone}. Offices in Leeds and London.`,
-      },
-    ],
-  }),
+  head: () => ({ meta: pageSeoMeta("contact-us") }),
   component: ContactPage,
 });
 
 type Status = { state: "idle" } | { state: "pending" } | { state: "success"; reference: string } | { state: "error"; message: string };
 
 function ContactPage() {
+  const c = getPage("contact-us");
   const [status, setStatus] = useState<Status>({ state: "idle" });
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -70,9 +65,9 @@ function ContactPage() {
   return (
     <SiteLayout>
       <PageHero
-        eyebrow="Contact us"
-        title={<>Get your free, <em>no-obligation quote.</em></>}
-        lead="We operate 24 hours a day, 7 days a week, including public holidays."
+        eyebrow={txt(c.hero.eyebrow)}
+        title={emTitle(c.hero.title, c.hero.titleEm)}
+        lead={txt(c.hero.lead) || undefined}
         crumbs={[{ label: "Contact us" }]}
       />
       <section className="section page-section">
@@ -126,7 +121,7 @@ function ContactPage() {
                 <input name="website" type="text" tabIndex={-1} autoComplete="off" />
               </label>
             </div>
-            <p className="form-lead">Whenever you need us, we&rsquo;re here for you.</p>
+            <p className="form-lead">{c.form.intro}</p>
             <button className="button button-primary" type="submit" disabled={pending}>
               {pending ? (
                 <>

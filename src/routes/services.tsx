@@ -1,29 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
+import { pageSeoMeta } from "../lib/cms/page-seo";
 import { SiteLayout } from "../components/site-layout";
 import { AccreditationStrip, PageHero, QuoteBand } from "../components/page-parts";
 import { SERVICES } from "../lib/site-data";
 import { heroImage, insightsImage, patrolImage } from "../lib/images";
+import { emTitle, getPage, items, strList, txt } from "../lib/cms/page-content";
 
 export const Route = createFileRoute("/services")({
-  head: () => ({
-    meta: [
-      { title: "Security Services | ESSL" },
-      { name: "description", content: "Manned guarding, door supervision, construction, event and retail security, mobile patrols, key holding, remote monitoring, dog handlers and close protection across the UK." },
-    ],
-  }),
+  head: () => ({ meta: pageSeoMeta("services") }),
   component: ServicesPage,
 });
 
 function ServicesPage() {
+  const c = getPage("services");
   return (
     <SiteLayout>
       <PageHero
-        eyebrow="Our services"
-        title={<>Advanced security solutions <em>for every space.</em></>}
-        lead="From a single door supervisor to full site security, every ESSL service is tailored to your premises, your people and your level of risk."
-        image={heroImage.url}
+        eyebrow={txt(c.hero.eyebrow)}
+        title={emTitle(c.hero.title, c.hero.titleEm)}
+        lead={txt(c.hero.lead) || undefined}
+        image={txt(c.hero.image, heroImage.url)}
         crumbs={[{ label: "Services" }]}
       />
       <section className="section page-section">
